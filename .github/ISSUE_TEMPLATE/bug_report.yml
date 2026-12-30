@@ -1,0 +1,36 @@
+name: Bug report
+description: Report unexpected behavior with steps to reproduce it.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. For suspected vulnerabilities, follow [SECURITY.md](https://github.com/Phoxine/nspro2-connect/security/policy) and [report privately](https://github.com/Phoxine/nspro2-connect/security/advisories/new).
+        Remove credentials, account names, local paths and device identifiers from text and screenshots. Do not attach raw captures.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Commit or version, build features, Windows version, mode and relevant hardware, driver or Steam versions.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Start from launch. Include the shortest sequence that triggers the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual results
+      description: Describe what you expected and what happened. Include only a redacted error summary.
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: Verification
+      description: What have you tried? Mention any working versions or workarounds.
+    validations:
+      required: true

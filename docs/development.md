@@ -1,0 +1,92 @@
+# Development and validation
+
+Start with [Windows setup](#windows-setup-and-preflight) for desktop builds. The portable core checks need neither a controller nor a driver.
+
+The [user guide](user-guide/README.md#download-and-run) covers the prebuilt standard EXE. Use this guide to build from source or to validate a release candidate.
+
+| Task | Guide |
+| --- | --- |
+| Check the GUI, CLI, audio, and performance | [Testing](testing.md) |
+| Prepare WinUHid for game input | [Driver setup](driver-setup.md) |
+| Review dependencies, distribution notices, or diagnostic data | [Security and evidence](security.md) |
+
+Run commands from the workspace root. The default build includes `playback`. Use `--no-default-features` to omit headphone output or `--features audio-probe` for audio experiments. The experimental `offline-bundle` needs additional private inputs and cannot be built from a public checkout alone. Avoid `--all-features` for application builds.
+
+## Setup
+
+Use Git and Rust 1.100.1 with Cargo, rustfmt, and Clippy. This is both the minimum version in `Cargo.toml` and the development toolchain pinned in `rust-toolchain.toml`. From the project root, run `rustup show active-toolchain` and `rustc --version` to confirm the pin is active. If a system installation takes precedence, put Rustup's Cargo bin directory first on PATH. Verify the other tools with `cargo --version`, `cargo fmt --version`, and `cargo clippy --version`.
+
+Run all commands from the [workspace root](../Cargo.toml). `cargo build --locked` builds the default member `nspro2-connect`, and `cargo run --locked -- --version` checks the CLI. The four example entry points live in `crates/nspro2-connect/examples/`. They call the [core and adapter libraries](../ARCHITECTURE.md#code-map). See the [test guide](testing.md) for probe commands and hardware checks. Use `--workspace` to include the libraries’ own tests. The default build and full checks require CMake on PATH and a C compiler for bundled libopus.
+
+## Windows setup and preflight
+
+1. Install Git for Windows to clone and update the repository. Open the project root in native Windows PowerShell for the checks below.
+2. Install Microsoft C++ Build Tools with the **Desktop development with C++** workload, including MSVC x64 tools and a Windows SDK. Include **C++ CMake tools for Windows** or install CMake separately. Verify `cmake --version` in the same shell used to run Cargo. [Microsoft's Rust setup guide](https://learn.microsoft.com/en-us/windows/dev-environment/rust/setup)
+3. Install Rustup with the x64 MSVC toolchain. From the project root, Rustup uses `rust-toolchain.toml` to select Rust 1.100.1 with rustfmt and Clippy. [Rust installation guide](https://rust-lang.org/learn/get-started/)
+4. Check the tools and run the current executable from the project root.
+
+   ```powershell
+   git --version
+   rustc --version --verbose
+   cargo --version
+   cargo fmt --version
+   cargo clippy --version
+   cargo run --locked -- --version
+   ```
+
+   Confirm the Rust host is `x86_64-pc-windows-msvc` and the current executable prints `nspro2-connect 0.1.0`. This checks compilation and linking. Record the command and any failure before proceeding to hardware tests.
+
+## GitHub Flow
+
+Once the first reviewed snapshot exists on `origin/main`, use a separate worktree and branch for each change. Choose a short name under `feat/`, `fix/`, `docs/`, `plan/`, `refactor/`, `test/` or `chore/`. From the primary checkout, for example, run the following.
+
+```sh
+git status --short --branch
+git worktree list
+git fetch origin
+git worktree add --no-track -b docs/setup ../nspro2-connect-setup origin/main
+cd ../nspro2-connect-setup
+```
+
+Review the diff, stage only intended paths and check `git diff --cached --check` before committing. Run the [push checks](#cargo-checks) and push the task branch with `git push -u origin HEAD`. Open a PR against `main` with the change, validation results and remaining hardware checks. Keep the branch up to date with the base. Use a normal merge from `origin/main` if needed and repeat validation.
+
+The [PR workflow](../.github/workflows/pr.yml) runs on every PR to `main`, including documentation changes. **Windows x64** runs the shared checks and explicitly builds all three public configurations. **Dependency audit** checks the locked dependencies against RustSec. Both checks must pass. CI does not exercise controllers, drivers or games.
+
+Follow the [review and merge policy](codex/workflows.md#pull-request-review). After merge, GitHub deletes the source branch in this repository. Before manually removing a worktree, confirm its latest commit was merged and check for unsaved edits, untracked files and ignored data you need to keep.
+
+## Cargo checks
+
+From the project root, enable the [pre-push hook](../.githooks/pre-push) once per trusted clone. Check for an existing hooks path first, since changing it replaces the active hook directory for this repository.
+
+```sh
+git config --get core.hooksPath
+git config --local core.hooksPath .githooks
+```
+
+The first command prints nothing when unset. Git runs [the shared script](../scripts/check.sh) once per task branch push. It checks formatting, builds and tests the core separately, inspects its dependency tree, runs workspace Clippy with warnings denied and all-target tests for the default (`playback`), `--no-default-features` and `audio-probe` configurations, and checks the CLI version. The first failure blocks the push. Fix the reported issue and retry. To run the same checks manually, use `sh scripts/check.sh` in a POSIX shell or Git Bash on Windows.
+
+Checks use the current working tree, including uncommitted edits. For results specific to the pushed commit, use a clean checkout of that revision. Record the actual compiler version and host. Keep `Cargo.lock` in version control for locked builds. Cargo writes generated output under the ignored `target/` directory.
+
+To verify the portable code without a controller, GUI or driver, run the following checks. Inspect the dependency tree for unexpected platform or UI dependencies.
+
+```sh
+cargo build --locked -p nspro2-core
+cargo test --locked -p nspro2-core
+cargo tree --locked -p nspro2-core --all-features
+```
+
+For a Windows x64 build comparison, run the following commands in Git Bash. The final iteration leaves the playback executable in `target/x86_64-pc-windows-msvc/release/`. The default and audio-free builds omit the `audio_probe` example. Save each build before the next iteration if you need to compare executables. Record portable tests, Windows builds and hardware results separately.
+
+```sh
+build_windows() {
+    cargo build --locked --workspace --target x86_64-pc-windows-msvc --release "$@" || exit 1
+    cargo build --locked --workspace --target x86_64-pc-windows-msvc --examples "$@" || exit 1
+}
+build_windows --no-default-features
+build_windows --features audio-probe
+build_windows
+```
+
+## Standard v0.1.0 release
+
+Use the [release procedure](release.md) to build, review and publish the Windows 11 x64 candidate. The release workflow uses the default playback build.

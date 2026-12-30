@@ -1,0 +1,36 @@
+name: Feature request
+description: Suggest a change and explain the use case.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. For suspected vulnerabilities, follow [SECURITY.md](https://github.com/Phoxine/nspro2-connect/security/policy) and [report privately](https://github.com/Phoxine/nspro2-connect/security/advisories/new).
+        Remove credentials, account names, local paths and device identifiers from text and screenshots. Do not attach raw captures.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Use case
+      description: Describe your goal, current steps and the limitation you encounter.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Relevant environment
+      description: Which mode, platform and controller setup does this affect?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the expected outcome and alternatives you considered.
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: How to verify
+      description: Give an example that would demonstrate the requested behavior.
+    validations:
+      required: true

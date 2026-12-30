@@ -1,0 +1,48 @@
+# Command prefixes complement the project sandbox.
+prefix_rule(
+    pattern = ["rm", ["-rf", "-fr"]],
+    decision = "forbidden",
+    justification = "Avoid recursive forced deletion.",
+)
+
+prefix_rule(
+    pattern = ["git", "push", ["--force", "-f", "--force-with-lease"]],
+    decision = "forbidden",
+    justification = "Use a normal push.",
+)
+
+prefix_rule(
+    pattern = ["git", "reset", "--hard"],
+    decision = "forbidden",
+    justification = "Preserve existing work.",
+)
+
+prefix_rule(
+    pattern = ["rm", "-r", "-f"],
+    decision = "forbidden",
+    justification = "Avoid recursive forced deletion with separate flags.",
+    match = ["rm -r -f example"],
+    not_match = ["rm -r example"],
+)
+
+prefix_rule(
+    pattern = ["Remove-Item", "-Recurse", "-Force"],
+    decision = "forbidden",
+    justification = "Avoid recursive forced deletion in PowerShell.",
+    match = ["Remove-Item -Recurse -Force example"],
+    not_match = ["Remove-Item -Recurse example"],
+)
+
+prefix_rule(
+    pattern = ["Remove-Item", "-Force", "-Recurse"],
+    decision = "forbidden",
+    justification = "Avoid recursive forced deletion in PowerShell.",
+)
+
+prefix_rule(
+    pattern = ["git", "push", "origin", "main", ["--force", "-f", "--force-with-lease"]],
+    decision = "forbidden",
+    justification = "Protect the default branch from forced updates.",
+    match = ["git push origin main --force"],
+    not_match = ["git push origin main"],
+)

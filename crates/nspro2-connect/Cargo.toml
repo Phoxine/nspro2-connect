@@ -1,0 +1,58 @@
+[package]
+name = "nspro2-connect"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+default = ["playback"]
+offline-bundle = [
+    "playback", "nspro2-windows/offline-bundle", "dep:cc",
+    "windows-sys/Win32_Security_Cryptography", "windows-sys/Win32_System_Registry",
+    "windows-sys/Win32_Storage_FileSystem", "windows-sys/Win32_System_Com",
+    "windows-sys/Win32_System_Time",
+]
+audio-probe = ["playback", "nspro2-core/audio-probe", "dep:opus"]
+playback = ["nspro2-core/playback", "nspro2-windows/playback"]
+
+[dependencies]
+nspro2-core.workspace = true
+nspro2-windows.workspace = true
+opus = { workspace = true, optional = true }
+
+[[example]]
+name = "audio_probe"
+required-features = ["audio-probe"]
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+tokio.workspace = true
+
+[target.'cfg(all(windows, target_arch = "x86_64"))'.dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+
+[target.'cfg(windows)'.build-dependencies]
+cc = { version = "1", optional = true }
+windows-sys = { workspace = true, features = ["Win32_Security_Cryptography"] }
+
+[target.'cfg(all(windows, target_arch = "x86_64"))'.dependencies]
+toml_edit = { version = "0.25.22", default-features = false, features = ["parse"] }
+raw-window-handle = "0.6.2"
+winit = { version = "0.30.13", default-features = false }
+futures-util.workspace = true
+eframe = { version = "0.34.3", default-features = false, features = ["default_fonts", "glow"] }
+tokio = { workspace = true, features = ["sync"] }
+windows-sys = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Power",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_Globalization",
+    "Win32_Security",
+    "Win32_System_Console",
+    "Win32_System_Threading",
+    "Win32_UI_Controls_Dialogs",
+    "Win32_UI_Input_KeyboardAndMouse",
+] }

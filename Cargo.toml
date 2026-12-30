@@ -1,0 +1,19 @@
+[workspace]
+resolver = "3"
+members = ["crates/nspro2-core", "crates/nspro2-windows", "crates/nspro2-connect"]
+default-members = ["crates/nspro2-connect"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+license = "MIT"
+
+[workspace.dependencies]
+nspro2-core = { path = "crates/nspro2-core" }
+nspro2-windows = { path = "crates/nspro2-windows" }
+btleplug = "0.13.7"
+futures-util = "0.3.34"
+opus = "0.4.0"
+tokio = { version = "1.54.2", features = ["macros", "rt-multi-thread", "signal", "time"] }
+windows-sys = "0.61.2"

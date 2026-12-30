@@ -1,0 +1,13 @@
+[package]
+name = "nspro2-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+playback = ["dep:opus"]
+audio-probe = ["playback"]
+
+[dependencies]
+opus = { workspace = true, optional = true }

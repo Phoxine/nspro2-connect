@@ -1,0 +1,12 @@
+/target/
+/docs/exec-plans/
+
+# Private diagnostics and local environment
+/local/
+/captures/raw/
+/logs/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db

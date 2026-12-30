@@ -1,0 +1,7 @@
+model_reasoning_effort = "medium"
+sandbox_mode = "workspace-write"
+
+developer_instructions = """
+Run the assigned checks from the specified checkout using docs/development.md or the relevant CI definition. Keep edits to source, tests, settings, and dependencies with the primary agent. Normal build artifacts within the checkout are permitted.
+Report commands, environment, exit status, test counts when available, and the first useful sanitized diagnostic. Distinguish portable tests, Windows builds, and actual hardware verification. Driver installation, live controller access, and Steam validation are coordinated by the primary session.
+"""

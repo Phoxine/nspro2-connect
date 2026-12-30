@@ -1,0 +1,23 @@
+approval_policy = "on-request"
+approvals_reviewer = "auto_review"
+sandbox_mode = "workspace-write"
+
+[agents]
+max_threads = 4
+max_depth = 1
+
+[agents.test_doc_worker]
+description = "Write focused Rust tests and maintain feature documentation in assigned paths."
+config_file = "agents/test_doc_worker.toml"
+
+[agents.code_reviewer]
+description = "Read-only reviewer for Rust correctness, Windows integration, configuration, and architecture."
+config_file = "agents/code_reviewer.toml"
+
+[agents.test_runner]
+description = "Run applicable Rust checks and report concise test or CI diagnostics."
+config_file = "agents/test_runner.toml"
+
+[agents.tech_researcher]
+description = "Read-only technical researcher for BLE, virtual controllers, Windows APIs, and audio."
+config_file = "agents/tech_researcher.toml"

@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+
+# Consume Git's ref list once and keep it out of Cargo's stdin.
+cat >/dev/null
+exec sh scripts/check.sh

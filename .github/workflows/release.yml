@@ -1,0 +1,111 @@
+name: NSPro2 Connect v0.1.0 release
+
+on:
+  push:
+    tags: [v0.1.0]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: standard-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  candidate:
+    name: Build Windows x64 release candidate
+    if: ${{ !github.event.deleted }}
+    runs-on: windows-2025
+    timeout-minutes: 45
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Build, verify and archive the candidate with its link evidence
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if ($LASTEXITCODE -or !$vs) { throw 'MSVC build tools unavailable.' }
+          Import-Module "$vs/Common7/Tools/Microsoft.VisualStudio.DevShell.dll"
+          Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
+          rustup component add rust-docs
+          if ($LASTEXITCODE) { throw 'Rust standard library notice component unavailable.' }
+          $out = "$env:RUNNER_TEMP/standard-release"
+          ./scripts/New-StandardRelease.ps1 -OutputDirectory $out
+          Compress-Archive -LiteralPath "$out/package","$out/evidence" -DestinationPath "$env:RUNNER_TEMP/candidate.zip"
+      - name: Encrypt candidate for the release reviewers
+        shell: bash
+        env:
+          REVIEW_PUBLIC_KEY: ${{ vars.RELEASE_REVIEW_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$REVIEW_PUBLIC_KEY"
+          cd "$RUNNER_TEMP"
+          export GNUPGHOME="$(mktemp -d)"
+          trap 'gpgconf --kill gpg-agent' EXIT
+          printf '%s\n' "$REVIEW_PUBLIC_KEY" | gpg --batch --import
+          recipient=$(gpg --batch --with-colons --list-keys | awk -F: '$1=="pub"{pub=1;next} pub && $1=="fpr"{print $10;pub=0}')
+          [[ "$recipient" =~ ^[[:xdigit:]]{40}$ ]]
+          gpg --batch --trust-model always --recipient "$recipient" --output candidate.zip.gpg --encrypt candidate.zip
+      - name: Upload encrypted candidate
+        id: upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: v0.1.0-windows-x64-candidate-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/candidate.zip.gpg
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: Publish reviewed candidate
+    needs: candidate
+    runs-on: windows-2025
+    timeout-minutes: 15
+    environment: release-v0.1.0
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          artifact-ids: ${{ needs.candidate.outputs.artifact-id }}
+          path: ${{ runner.temp }}/release-download
+          merge-multiple: true
+      - name: Decrypt the approved build
+        shell: bash
+        env:
+          REVIEW_PRIVATE_KEY: ${{ secrets.RELEASE_REVIEW_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$REVIEW_PRIVATE_KEY"
+          cd "$RUNNER_TEMP/release-download"
+          export GNUPGHOME="$(mktemp -d)"
+          trap 'gpgconf --kill gpg-agent' EXIT
+          printf '%s\n' "$REVIEW_PRIVATE_KEY" | gpg --batch --import
+          unset REVIEW_PRIVATE_KEY
+          gpg --batch --output candidate.zip --decrypt candidate.zip.gpg
+      - name: Verify and publish the four release assets
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $resolved = gh api "repos/$env:GITHUB_REPOSITORY/commits/v0.1.0" --jq .sha
+          if ($LASTEXITCODE -or $resolved -cne $env:GITHUB_SHA) { throw 'Release tag no longer points at the build revision.' }
+          $out = "$env:RUNNER_TEMP/release-download"
+          Expand-Archive -LiteralPath "$out/candidate.zip" -DestinationPath "$out/checked"
+          . ./scripts/Test-ReleasePackage.ps1
+          $package = "$out/checked/package"
+          $hash = Test-StandardReleasePackage -Directory $package
+          "Verified NSPro2-Connect.exe SHA-256: $hash"
+          $notes = (Get-Content -LiteralPath CHANGELOG.md -Raw) -csplit '(?m)^## \[0\.1\.0\]\s*$'
+          if ($notes.Count -ne 2 -or !$notes[1].Trim()) { throw 'Missing v0.1.0 release notes.' }
+          $notes[1].Trim() | Set-Content -LiteralPath "$out/release-notes.md" -Encoding utf8
+          gh release create v0.1.0 --repo $env:GITHUB_REPOSITORY --verify-tag --title 'NSPro2 Connect v0.1.0' `
+            --notes-file "$out/release-notes.md" "$package/NSPro2-Connect.exe" "$package/NSPro2-Connect.exe.sha256" `
+            "$package/LICENSE" "$package/THIRD-PARTY-NOTICES.txt"
+          if ($LASTEXITCODE) { throw 'GitHub release creation failed.' }

@@ -1,0 +1,10 @@
+# Windows 11 x64 build 26200, Realtek 18.4032.2510.900, 2026-12-16
+# Reviewed excerpts of report 09 offsets 2..10 inclusive, hex.
+# Three button bytes, left stick, right stick. Not complete wire reports.
+# First run, button transition during A exercise
+02 00 00 fa b7 89 5a d8 85
+00 00 00 f9 b7 89 5a e8 85
+# First run, left stick movement
+00 00 00 43 97 e7 5b d8 85
+# Second run, right stick movement
+00 00 00 cd b7 89 1f 82 89

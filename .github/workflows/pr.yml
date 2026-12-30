@@ -1,0 +1,61 @@
+name: Pull request checks
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows x64
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Verify the pinned Rust toolchain and Windows host
+        shell: bash
+        run: |
+          rustup show active-toolchain
+          rustc -vV | grep -Fx 'host: x86_64-pc-windows-msvc'
+          cargo fmt --version
+          cargo clippy --version
+      - name: Check formatting, Clippy, tests, default build and CLI
+        shell: bash
+        run: sh scripts/check.sh
+      - name: Build without playback and with the audio probe
+        shell: bash
+        run: |
+          cargo build --locked --workspace --no-default-features
+          cargo build --locked --workspace --features audio-probe
+
+  audit:
+    name: Dependency audit
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          sparse-checkout: Cargo.lock
+          sparse-checkout-cone-mode: false
+      - name: Check Cargo.lock against RustSec advisories
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        run: |
+          $package = 'cargo-audit-x86_64-pc-windows-msvc-v0.23.0'
+          $url = "https://github.com/rustsec/rustsec/releases/download/cargo-audit/v0.23.0/$package.zip"
+          Invoke-WebRequest -Uri $url -OutFile audit.zip
+          $expected = 'aafeb61206730029601a72e669a12231f8674427e6248d02f6cb382cb36d56b4'
+          if ((Get-FileHash audit.zip -Algorithm SHA256).Hash -ne $expected) {
+            throw 'cargo-audit checksum mismatch'
+          }
+          Expand-Archive audit.zip -DestinationPath audit
+          & "./audit/$package/cargo-audit.exe" audit --file "$env:GITHUB_WORKSPACE/Cargo.lock"

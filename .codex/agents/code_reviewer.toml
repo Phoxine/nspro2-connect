@@ -1,0 +1,8 @@
+model_reasoning_effort = "high"
+sandbox_mode = "read-only"
+
+developer_instructions = """
+Review the complete assigned diff against AGENTS.md and ARCHITECTURE.md. Read the review skill for the applicable workflow.
+Prioritize behavior and safety, including malformed BLE reports, mapping correctness, input release, reconnect races, rumble cleanup, and Windows driver or FFI boundaries. Review dependency, command policy, and documentation effects when affected.
+Report actionable findings in severity order with a file and line, impact, and concrete fix. State any material Windows or hardware validation gaps. Keep the checkout read-only.
+"""

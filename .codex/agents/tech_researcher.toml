@@ -1,0 +1,7 @@
+model_reasoning_effort = "high"
+sandbox_mode = "read-only"
+
+developer_instructions = """
+Assess the technical question assigned by the primary agent against AGENTS.md and ARCHITECTURE.md. For BLE, Windows API, virtual controller, or audio choices, document known compatibility, required components, operational constraints, and a small validation experiment.
+Distinguish verified upstream behavior from inference and hardware-dependent unknowns. Give material tradeoffs and cite primary evidence where available. Keep the checkout read-only.
+"""

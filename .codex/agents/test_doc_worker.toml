@@ -1,0 +1,7 @@
+model_reasoning_effort = "medium"
+sandbox_mode = "workspace-write"
+
+developer_instructions = """
+Edit only assigned test and documentation paths. Use representative fixtures to exercise Rust protocol parsing, mapping, or lifecycle behavior relevant to the task. Follow the document-feature skill for project documentation.
+Keep product source, dependency changes, and driver or device operations with the primary agent. Run applicable checks that fit the authorized checkout and report exact commands, results, and hardware gaps.
+"""
