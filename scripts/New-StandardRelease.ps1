@@ -87,7 +87,8 @@ $release = Join-Path $build "$target/release"
 $maps = @(Get-ChildItem -LiteralPath $release -Recurse -Filter 'nspro2_connect*.map' -File)
 if ($maps.Count -ne 1) { throw 'Expected one MSVC link map for the application.' }
 Copy-Item -LiteralPath $maps[0].FullName -Destination (Join-Path $evidence 'application.map')
-$exe = Join-Path $package 'NSPro2-Connect.exe'
+$exeName = Get-StandardReleaseExecutableName -Version $version
+$exe = Join-Path $package $exeName
 Copy-Item -LiteralPath (Join-Path $release 'nspro2-connect.exe') -Destination $exe
 $pe = Invoke-Checked dumpbin.exe @('/HEADERS','/DEPENDENTS','/IMPORTS',$exe)
 if (!($pe -match '8664 machine \(x64\)') -or ($pe -match '(?i)\b(?:winuhid[^\s]*|ViGEmClient)\.dll\b')) {
@@ -107,8 +108,8 @@ if ((Get-FileHash -LiteralPath $noticePath).Hash -cne $notice.SHA256 -or
 "Verified embedded and attached third-party notices SHA-256: $($notice.SHA256)"
 Copy-Item -LiteralPath 'LICENSE' -Destination $package
 $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
-[IO.File]::WriteAllText("$exe.sha256", "$hash  NSPro2-Connect.exe`n", [Text.Encoding]::ASCII)
-$null = Test-StandardReleasePackage -Directory $package
+[IO.File]::WriteAllText("$exe.sha256", "$hash  $exeName`n", [Text.Encoding]::ASCII)
+$null = Test-StandardReleasePackage -Directory $package -Version $version
 Get-ChildItem -LiteralPath $package -File | Get-FileHash -Algorithm SHA256 |
     Select-Object @{Name='Name'; Expression={ [IO.Path]::GetFileName($_.Path) }}, Hash |
     Export-Csv -LiteralPath (Join-Path $evidence 'asset-hashes.csv') -NoTypeInformation

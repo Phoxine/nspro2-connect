@@ -102,12 +102,14 @@ jobs:
           Expand-Archive -LiteralPath "$out/candidate.zip" -DestinationPath "$out/checked"
           . ./scripts/Test-ReleasePackage.ps1
           $package = "$out/checked/package"
-          $hash = Test-StandardReleasePackage -Directory $package
-          "Verified NSPro2-Connect.exe SHA-256: $hash"
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          $exeName = Get-StandardReleaseExecutableName -Version $version
+          $hash = Test-StandardReleasePackage -Directory $package -Version $version
+          "Verified $exeName SHA-256: $hash"
           $notes = (Get-Content -LiteralPath CHANGELOG.md -Raw) -csplit '(?m)^## \[0\.1\.0\]\s*$'
           if ($notes.Count -ne 2 -or !$notes[1].Trim()) { throw 'Missing v0.1.0 release notes.' }
           $notes[1].Trim() | Set-Content -LiteralPath "$out/release-notes.md" -Encoding utf8
           gh release create v0.1.0 --repo $env:GITHUB_REPOSITORY --verify-tag --title 'NSPro2 Connect v0.1.0' `
-            --notes-file "$out/release-notes.md" "$package/NSPro2-Connect.exe" "$package/NSPro2-Connect.exe.sha256" `
+            --notes-file "$out/release-notes.md" "$package/$exeName" "$package/$exeName.sha256" `
             "$package/LICENSE" "$package/THIRD-PARTY-NOTICES.txt"
           if ($LASTEXITCODE) { throw 'GitHub release creation failed.' }

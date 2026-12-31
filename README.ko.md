@@ -27,7 +27,7 @@ NSPro2 Connect는 **Windows 11 x64**에서 Nintendo Switch 2 Pro 컨트롤러 �
 
 ## 빠른 시작
 
-첫 릴리스에는 Windows 11 x64용 일반 버전 `NSPro2-Connect.exe`를 [GitHub Releases](https://github.com/Phoxine/nspro2-connect/releases)에서 배포할 예정입니다. 공개되면 [사용 설명서](docs/user-guide/README.ko.md#다운로드-및-실행)에 따라 SHA-256을 확인하고 앱을 실행하세요. 시뮬레이션 모드와 입력 테스트는 바로 사용할 수 있습니다.
+첫 릴리스에는 Windows 11 x64용 일반 버전 `NSPro2-Connect-v0.1.0-windows-x64-standard.exe`를 [GitHub Releases](https://github.com/Phoxine/nspro2-connect/releases)에서 배포할 예정입니다. 공개되면 [사용 설명서](docs/user-guide/README.ko.md#다운로드-및-실행)에 따라 SHA-256을 확인하고 앱을 실행하세요. 시뮬레이션 모드와 입력 테스트는 바로 사용할 수 있습니다.
 
 첫 사전 빌드 EXE는 아직 공개되지 않았습니다. 먼저 사용해 보거나 개발에 참여하려면 소스에서 빌드할 수 있습니다.
 

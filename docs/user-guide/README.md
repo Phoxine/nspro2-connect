@@ -14,12 +14,14 @@ This guide covers the standard edition on Windows 11 x64.
 
 ## Download and run
 
-The first prebuilt release is pending. Once the first release is available, download `NSPro2-Connect.exe` and `NSPro2-Connect.exe.sha256` from [GitHub Releases](https://github.com/Phoxine/nspro2-connect/releases). To try the app now, follow the [source build instructions](../../README.md#quick-start).
+The first prebuilt release is pending. Once it is available, download all four files from [GitHub Releases](https://github.com/Phoxine/nspro2-connect/releases): `NSPro2-Connect-v0.1.0-windows-x64-standard.exe`, `NSPro2-Connect-v0.1.0-windows-x64-standard.exe.sha256`, `LICENSE`, and `THIRD-PARTY-NOTICES.txt`. To try the app now, follow the [source build instructions](../../README.md#quick-start).
 
-Open PowerShell in the download folder and run the command below. Compare the result with the value in `NSPro2-Connect.exe.sha256`. If they match, double-click the EXE to start it.
+The standard EXE requires the Microsoft Visual C++ Redistributable (x64). Install or update to the latest supported x64 package if needed before running the EXE. [Microsoft download](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170#latest-supported-redistributable-version)
+
+Open PowerShell in the download folder and run the command below. Compare the result with the value in `NSPro2-Connect-v0.1.0-windows-x64-standard.exe.sha256`. If they match, double-click the EXE to start it.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\NSPro2-Connect.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\NSPro2-Connect-v0.1.0-windows-x64-standard.exe
 ```
 
 In the release EXE, open **gear → Third-party notices** to read the license notices offline. GitHub Releases also provides the same notices as `THIRD-PARTY-NOTICES.txt`.
