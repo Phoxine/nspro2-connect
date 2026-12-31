@@ -14,7 +14,7 @@
 
 ## 다운로드 및 실행
 
-첫 사전 빌드 EXE는 아직 공개되지 않았습니다. 공개되면 [GitHub Releases](https://github.com/Phoxine/nspro2-connect/releases)에서 `NSPro2-Connect-v0.1.0-windows-x64-standard.exe`, `NSPro2-Connect-v0.1.0-windows-x64-standard.exe.sha256`, `LICENSE`, `THIRD-PARTY-NOTICES.txt` 네 파일을 다운로드하세요. 먼저 사용해 보거나 개발에 참여하려면 [소스 빌드 안내](../../README.ko.md#빠른-시작)를 참고하세요.
+[GitHub Releases](https://github.com/Phoxine/nspro2-connect/releases/tag/v0.1.0)에서 `NSPro2-Connect-v0.1.0-windows-x64-standard.exe`, `NSPro2-Connect-v0.1.0-windows-x64-standard.exe.sha256`, `LICENSE`, `THIRD-PARTY-NOTICES.txt` 네 파일을 다운로드하세요. 직접 빌드하거나 개발에 참여하려면 [소스 빌드 안내](../../README.ko.md#빠른-시작)를 참고하세요.
 
 일반 버전 EXE를 실행하려면 Microsoft Visual C++ 재배포 가능 패키지(x64)가 필요합니다. 필요하면 지원되는 최신 x64 패키지를 설치하거나 해당 버전으로 업데이트한 후 EXE를 실행하세요. [Microsoft 다운로드](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170#latest-supported-redistributable-version)
 

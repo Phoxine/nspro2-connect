@@ -14,7 +14,7 @@
 
 ## ダウンロードと起動
 
-初回のビルド済み EXE は公開準備中です。公開後は [GitHub Releases](https://github.com/Phoxine/nspro2-connect/releases) から `NSPro2-Connect-v0.1.0-windows-x64-standard.exe`、`NSPro2-Connect-v0.1.0-windows-x64-standard.exe.sha256`、`LICENSE`、`THIRD-PARTY-NOTICES.txt` の 4 ファイルをダウンロードしてください。先に試したい場合や開発に参加する場合は、[ソースからのビルド手順](../../README.ja.md#クイックスタート)を参照してください。
+[GitHub Releases](https://github.com/Phoxine/nspro2-connect/releases/tag/v0.1.0) から `NSPro2-Connect-v0.1.0-windows-x64-standard.exe`、`NSPro2-Connect-v0.1.0-windows-x64-standard.exe.sha256`、`LICENSE`、`THIRD-PARTY-NOTICES.txt` の 4 ファイルをダウンロードしてください。自分でビルドする場合や開発に参加する場合は、[ソースからのビルド手順](../../README.ja.md#クイックスタート)を参照してください。
 
 通常版の EXE には Microsoft Visual C++ 再頒布可能パッケージ（x64）が必要です。必要に応じてサポート対象の最新 x64 パッケージをインストールするか、そのバージョンに更新してから EXE を実行してください。[Microsoft のダウンロードページ](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170#latest-supported-redistributable-version)
 

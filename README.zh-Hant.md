@@ -27,9 +27,9 @@ NSPro2 Connect 可在 **Windows 11 x64** 上透過藍牙連接一支 Nintendo Sw
 
 ## 快速開始
 
-首版會透過 [GitHub Releases](https://github.com/Phoxine/nspro2-connect/releases) 提供 Windows 11 x64 一般版 `NSPro2-Connect-v0.1.0-windows-x64-standard.exe`。開放下載後，依[操作手冊](docs/user-guide/README.zh-Hant.md#下載與啟動)核對 SHA-256 並啟動程式。模擬模式和輸入測試可直接使用。
+請從 [GitHub Releases](https://github.com/Phoxine/nspro2-connect/releases/tag/v0.1.0) 下載 Windows 11 x64 一般版 `NSPro2-Connect-v0.1.0-windows-x64-standard.exe`，並依[操作手冊](docs/user-guide/README.zh-Hant.md#下載與啟動)核對 SHA-256 後啟動程式。模擬模式和輸入測試可直接使用。
 
-首版 EXE 尚未上架。想先試用或參與開發，可從原始碼建置。
+想參與開發，可從原始碼建置。
 
 <details>
 <summary>從原始碼建置</summary>

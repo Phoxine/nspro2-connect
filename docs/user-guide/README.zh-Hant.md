@@ -14,7 +14,7 @@
 
 ## 下載與啟動
 
-首版 EXE 尚未上架。開放下載後，請從 [GitHub Releases](https://github.com/Phoxine/nspro2-connect/releases) 下載四個檔案：`NSPro2-Connect-v0.1.0-windows-x64-standard.exe`、`NSPro2-Connect-v0.1.0-windows-x64-standard.exe.sha256`、`LICENSE` 和 `THIRD-PARTY-NOTICES.txt`。想先試用或參與開發，可依[原始碼建置說明](../../README.zh-Hant.md#快速開始)操作。
+請從 [GitHub Releases](https://github.com/Phoxine/nspro2-connect/releases/tag/v0.1.0) 下載四個檔案：`NSPro2-Connect-v0.1.0-windows-x64-standard.exe`、`NSPro2-Connect-v0.1.0-windows-x64-standard.exe.sha256`、`LICENSE` 和 `THIRD-PARTY-NOTICES.txt`。想自行建置或參與開發，可依[原始碼建置說明](../../README.zh-Hant.md#快速開始)操作。
 
 一般版 EXE 需要 Microsoft Visual C++ 可轉散發套件（x64）。如有需要，請先安裝或更新至最新支援的 x64 套件，再啟動 EXE。[Microsoft 官方下載](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170#latest-supported-redistributable-version)
 
