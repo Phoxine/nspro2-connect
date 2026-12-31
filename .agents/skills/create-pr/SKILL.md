@@ -12,7 +12,7 @@ description: Prepare, submit or update a GitHub pull request for NSPro2 Connect,
 
 ## PR titles
 
-Format the title as `<type>(<scope>): <description>`. Use the applicable [GitHub Flow prefix](../../../docs/development.md#github-flow) without the slash as the type. Use a short scope that names the affected area and a concise description of the change. Use `release` for release preparation, for example `release(packaging): update the release asset checklist`.
+Format the title as `<type>(<scope>): <description>`. Use the applicable [GitHub Flow prefix](../../../docs/development.md#github-flow) without the slash as the type. Use a short scope that identifies the subject and a concise description of the change.
 
 ## Respond to feedback
 
