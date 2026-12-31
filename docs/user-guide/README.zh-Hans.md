@@ -14,12 +14,12 @@
 
 ## 下载与启动
 
-首版 EXE 尚未发布。开放下载后，请从 [GitHub Releases](https://github.com/Phoxine/nspro2-connect/releases) 下载四个文件：`NSPro2-Connect.exe`、`NSPro2-Connect.exe.sha256`、`LICENSE` 和 `THIRD-PARTY-NOTICES.txt`。想先试用或参与开发，可以按[源代码构建说明](../../README.zh-Hans.md#快速开始)操作。
+首版 EXE 尚未发布。开放下载后，请从 [GitHub Releases](https://github.com/Phoxine/nspro2-connect/releases) 下载四个文件：`NSPro2-Connect-v0.1.0-windows-x64-standard.exe`、`NSPro2-Connect-v0.1.0-windows-x64-standard.exe.sha256`、`LICENSE` 和 `THIRD-PARTY-NOTICES.txt`。想先试用或参与开发，可以按[源代码构建说明](../../README.zh-Hans.md#快速开始)操作。
 
-在下载文件夹打开 PowerShell，运行以下命令。将显示的 SHA-256 与 `NSPro2-Connect.exe.sha256` 中的值比对。两者一致后，在文件资源管理器中双击 EXE 启动。
+在下载文件夹打开 PowerShell，运行以下命令。将显示的 SHA-256 与 `NSPro2-Connect-v0.1.0-windows-x64-standard.exe.sha256` 中的值比对。两者一致后，在文件资源管理器中双击 EXE 启动。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\NSPro2-Connect.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\NSPro2-Connect-v0.1.0-windows-x64-standard.exe
 ```
 
 使用正式发布的 EXE 时，可点击 **齿轮 → 第三方许可声明** 离线阅读许可内容。GitHub Releases 也提供同一份 `THIRD-PARTY-NOTICES.txt`。

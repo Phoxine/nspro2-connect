@@ -14,12 +14,12 @@
 
 ## ダウンロードと起動
 
-初回のビルド済み EXE は公開準備中です。公開後は [GitHub Releases](https://github.com/Phoxine/nspro2-connect/releases) から `NSPro2-Connect.exe`、`NSPro2-Connect.exe.sha256`、`LICENSE`、`THIRD-PARTY-NOTICES.txt` の 4 ファイルをダウンロードしてください。先に試したい場合や開発に参加する場合は、[ソースからのビルド手順](../../README.ja.md#クイックスタート)を参照してください。
+初回のビルド済み EXE は公開準備中です。公開後は [GitHub Releases](https://github.com/Phoxine/nspro2-connect/releases) から `NSPro2-Connect-v0.1.0-windows-x64-standard.exe`、`NSPro2-Connect-v0.1.0-windows-x64-standard.exe.sha256`、`LICENSE`、`THIRD-PARTY-NOTICES.txt` の 4 ファイルをダウンロードしてください。先に試したい場合や開発に参加する場合は、[ソースからのビルド手順](../../README.ja.md#クイックスタート)を参照してください。
 
-ダウンロード先のフォルダーで PowerShell を開き、次のコマンドを実行します。表示された SHA-256 を `NSPro2-Connect.exe.sha256` の値と比較してください。一致したら、エクスプローラーで EXE をダブルクリックして起動します。
+ダウンロード先のフォルダーで PowerShell を開き、次のコマンドを実行します。表示された SHA-256 を `NSPro2-Connect-v0.1.0-windows-x64-standard.exe.sha256` の値と比較してください。一致したら、エクスプローラーで EXE をダブルクリックして起動します。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\NSPro2-Connect.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\NSPro2-Connect-v0.1.0-windows-x64-standard.exe
 ```
 
 リリース版の EXE では、**歯車 → 第三者ライセンス**からオフラインでライセンスを確認できます。同じ内容の `THIRD-PARTY-NOTICES.txt` も GitHub Releases から入手できます。

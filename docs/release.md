@@ -1,6 +1,6 @@
 # Standard v0.1.0 release
 
-The Windows 11 x64 release contains `NSPro2-Connect.exe`, `NSPro2-Connect.exe.sha256`, `LICENSE` and `THIRD-PARTY-NOTICES.txt`. Game bridge requires the separate [WinUHid setup](driver-setup.md).
+The Windows 11 x64 release contains `NSPro2-Connect-v0.1.0-windows-x64-standard.exe`, `NSPro2-Connect-v0.1.0-windows-x64-standard.exe.sha256`, `LICENSE` and `THIRD-PARTY-NOTICES.txt`. Game bridge requires the separate [WinUHid setup](driver-setup.md).
 
 The release build generates the notices before compilation and verifies that the EXE embeds the exact bytes of the attached `THIRD-PARTY-NOTICES.txt`. Open **gear → Third-party notices** to read them offline. A plain Cargo build links to the repository's notice information.
 

@@ -112,17 +112,28 @@ function ConvertFrom-PlaybackTree {
         [pscustomobject]@{Package=$Matches[1]; License=$Matches[2]; Reviewed='no'}
     }
 }
+function Get-StandardReleaseExecutableName {
+    param([Parameter(Mandatory)][string]$Version)
+
+    "NSPro2-Connect-v${Version}-windows-x64-standard.exe"
+}
+
 # Verify the standard release's flat asset set and its detached checksum.
 function Test-StandardReleasePackage {
     [CmdletBinding()]
-    param([Parameter(Mandatory)][string]$Directory)
+    param(
+        [Parameter(Mandatory)][string]$Directory,
+        [Parameter(Mandatory)][string]$Version
+    )
 
     $ErrorActionPreference = 'Stop'
     $root = Get-Item -LiteralPath $Directory -Force
     if ($root -isnot [IO.DirectoryInfo] -or ($root.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
         throw 'Expected a regular staging directory.'
     }
-    $names = 'NSPro2-Connect.exe','NSPro2-Connect.exe.sha256','LICENSE','THIRD-PARTY-NOTICES.txt'
+    $exeName = Get-StandardReleaseExecutableName -Version $Version
+    $checksumName = "$exeName.sha256"
+    $names = $exeName,$checksumName,'LICENSE','THIRD-PARTY-NOTICES.txt'
     $files = @(Get-ChildItem -LiteralPath $root.FullName -Force)
     if ($files.Count -ne $names.Count) { throw 'Unexpected standard release asset count.' }
     foreach ($file in $files) {
@@ -131,12 +142,13 @@ function Test-StandardReleasePackage {
             throw "Unexpected standard release asset: $($file.Name)"
         }
     }
-    $checksum = [IO.File]::ReadAllText((Join-Path $root.FullName $names[1]))
-    if ($checksum -cnotmatch '\A([0-9a-f]{64})  NSPro2-Connect\.exe\r?\n\z') {
+    $checksum = [IO.File]::ReadAllText((Join-Path $root.FullName $checksumName))
+    $checksumPattern = '\A([0-9a-f]{64})  ' + [regex]::Escape($exeName) + '\r?\n\z'
+    if ($checksum -cnotmatch $checksumPattern) {
         throw 'Invalid standard release checksum file.'
     }
     $expected = $Matches[1]
-    $actual = (Get-FileHash -LiteralPath (Join-Path $root.FullName $names[0]) -Algorithm SHA256).Hash.ToLowerInvariant()
+    $actual = (Get-FileHash -LiteralPath (Join-Path $root.FullName $exeName) -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($actual -cne $expected) { throw 'Standard release executable checksum mismatch.' }
     $actual
 }
