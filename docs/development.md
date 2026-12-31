@@ -50,14 +50,17 @@ Once the first reviewed snapshot exists on `origin/main`, use a separate worktre
 | `refactor/` | `refactor/<description>` | Code refactoring without functional changes |
 | `test/` | `test/<description>` | Test coverage or test maintenance |
 
-The following example creates a documentation branch from the primary checkout.
+Place new task worktrees in `nspro2-connect-worktrees/<task-slug>/` next to the primary checkout. For example, use `nspro2-connect-worktrees/setup/` for the `docs/setup` branch. Run the following example from the primary checkout. From a task worktree, locate the primary checkout with `git worktree list` before choosing the absolute destination.
 
 ```sh
 git status --short --branch
 git worktree list
-git fetch origin
-git worktree add --no-track -b docs/setup ../nspro2-connect-setup origin/main
-cd ../nspro2-connect-setup
+git fetch origin &&
+worktree_parent="$(cd .. && pwd -P)" &&
+worktree_root="$worktree_parent/nspro2-connect-worktrees" &&
+mkdir -p "$worktree_root" &&
+git worktree add --no-track -b docs/setup "$worktree_root/setup" origin/main &&
+cd "$worktree_root/setup"
 ```
 
 Review the diff, stage only intended paths and check `git diff --cached --check` before committing. Run the [push checks](#cargo-checks) and push the task branch with `git push -u origin HEAD`. Open a PR against `main` with the change, validation results and remaining hardware checks. Keep the branch up to date with the base. Use a normal merge from `origin/main` if needed and repeat validation.
