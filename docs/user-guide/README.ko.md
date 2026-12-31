@@ -14,7 +14,7 @@
 
 ## 다운로드 및 실행
 
-첫 릴리스가 공개되면 `NSPro2-Connect.exe`와 `NSPro2-Connect.exe.sha256`을 다운로드하세요. 첫 사전 빌드 EXE는 아직 공개되지 않았습니다. 먼저 사용해 보거나 개발에 참여하려면 소스에서 빌드할 수 있습니다. [다운로드](https://github.com/Phoxine/nspro2-connect/releases) · [소스 빌드 안내](../../README.ko.md#빠른-시작)
+첫 사전 빌드 EXE는 아직 공개되지 않았습니다. 공개되면 [GitHub Releases](https://github.com/Phoxine/nspro2-connect/releases)에서 `NSPro2-Connect.exe`, `NSPro2-Connect.exe.sha256`, `LICENSE`, `THIRD-PARTY-NOTICES.txt` 네 파일을 다운로드하세요. 먼저 사용해 보거나 개발에 참여하려면 [소스 빌드 안내](../../README.ko.md#빠른-시작)를 참고하세요.
 
 다운로드 폴더에서 PowerShell을 열고 아래 명령을 실행하세요. 표시된 SHA-256을 `NSPro2-Connect.exe.sha256`의 값과 비교하세요. 일치하면 파일 탐색기에서 EXE를 두 번 클릭해 실행합니다.
 

@@ -14,7 +14,7 @@ This guide covers the standard edition on Windows 11 x64.
 
 ## Download and run
 
-The first prebuilt release is pending. Once the first release is available, download `NSPro2-Connect.exe` and `NSPro2-Connect.exe.sha256` from [GitHub Releases](https://github.com/Phoxine/nspro2-connect/releases). To try the app now, follow the [source build instructions](../../README.md#quick-start).
+The first prebuilt release is pending. Once it is available, download all four files from [GitHub Releases](https://github.com/Phoxine/nspro2-connect/releases): `NSPro2-Connect.exe`, `NSPro2-Connect.exe.sha256`, `LICENSE`, and `THIRD-PARTY-NOTICES.txt`. To try the app now, follow the [source build instructions](../../README.md#quick-start).
 
 Open PowerShell in the download folder and run the command below. Compare the result with the value in `NSPro2-Connect.exe.sha256`. If they match, double-click the EXE to start it.
 

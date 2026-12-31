@@ -14,7 +14,7 @@
 
 ## ダウンロードと起動
 
-初回リリースの公開後に `NSPro2-Connect.exe` と `NSPro2-Connect.exe.sha256` をダウンロードしてください。 初回のビルド済み EXE は公開準備中です。先に試したい場合や開発に参加する場合は、ソースからビルドできます。 [ダウンロード先](https://github.com/Phoxine/nspro2-connect/releases) · [ソースからのビルド手順](../../README.ja.md#クイックスタート)
+初回のビルド済み EXE は公開準備中です。公開後は [GitHub Releases](https://github.com/Phoxine/nspro2-connect/releases) から `NSPro2-Connect.exe`、`NSPro2-Connect.exe.sha256`、`LICENSE`、`THIRD-PARTY-NOTICES.txt` の 4 ファイルをダウンロードしてください。先に試したい場合や開発に参加する場合は、[ソースからのビルド手順](../../README.ja.md#クイックスタート)を参照してください。
 
 ダウンロード先のフォルダーで PowerShell を開き、次のコマンドを実行します。表示された SHA-256 を `NSPro2-Connect.exe.sha256` の値と比較してください。一致したら、エクスプローラーで EXE をダブルクリックして起動します。
 

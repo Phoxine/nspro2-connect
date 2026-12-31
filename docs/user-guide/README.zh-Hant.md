@@ -14,7 +14,7 @@
 
 ## 下載與啟動
 
-首版開放下載後，請下載 `NSPro2-Connect.exe` 和 `NSPro2-Connect.exe.sha256`。 首版 EXE 尚未上架。想先試用或參與開發，可從原始碼建置。 [下載位置](https://github.com/Phoxine/nspro2-connect/releases) · [原始碼建置說明](../../README.zh-Hant.md#快速開始)
+首版 EXE 尚未上架。開放下載後，請從 [GitHub Releases](https://github.com/Phoxine/nspro2-connect/releases) 下載四個檔案：`NSPro2-Connect.exe`、`NSPro2-Connect.exe.sha256`、`LICENSE` 和 `THIRD-PARTY-NOTICES.txt`。想先試用或參與開發，可依[原始碼建置說明](../../README.zh-Hant.md#快速開始)操作。
 
 在下載資料夾開啟 PowerShell，執行下列指令。將顯示的 SHA-256 與 `NSPro2-Connect.exe.sha256` 中的值比對。兩者一致後，在檔案總管雙擊 EXE 啟動。
 
