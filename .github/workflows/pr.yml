@@ -23,6 +23,7 @@ jobs:
       - name: Verify the pinned Rust toolchain and Windows host
         shell: bash
         run: |
+          rustup toolchain install --no-self-update
           rustup show active-toolchain
           rustc -vV | grep -Fx 'host: x86_64-pc-windows-msvc'
           cargo fmt --version
