@@ -40,15 +40,15 @@ Run all commands from the [workspace root](../Cargo.toml). `cargo build --locked
 
 Once the first reviewed snapshot exists on `origin/main`, use a separate worktree and branch for each change. Choose a short branch name with the prefix that matches the change.
 
-| Prefix | Use |
-| --- | --- |
-| `feat/` | New product feature |
-| `fix/` | Bug fix |
-| `chore/` | Development tooling, CI, or repository maintenance |
-| `docs/` | Documentation updates |
-| `release/` | Preparation for an upcoming release |
-| `refactor/` | Code refactoring without functional changes |
-| `test/` | Test coverage or test maintenance |
+| Prefix | Branch format | Use |
+| --- | --- | --- |
+| `feat/` | `feat/<description>` | New product feature |
+| `fix/` | `fix/<description>` | Bug fix |
+| `chore/` | `chore/<description>` | Development tooling, CI, or repository maintenance |
+| `docs/` | `docs/<description>` | Documentation updates |
+| `release/` | `release/<tag>-<description>` | Preparation for an upcoming release |
+| `refactor/` | `refactor/<description>` | Code refactoring without functional changes |
+| `test/` | `test/<description>` | Test coverage or test maintenance |
 
 The following example creates a documentation branch from the primary checkout.
 
