@@ -32,6 +32,7 @@ For the first documentation PR, verify that both checks start, pending checks bl
 | --- | --- |
 | Start an isolated change | [Create worktree](../../.agents/skills/create-worktree/SKILL.md) |
 | Submit a PR or respond to review | [Create PR](../../.agents/skills/create-pr/SKILL.md) |
+| Prepare, review, or publish a release | [Release](../../.agents/skills/release/SKILL.md) |
 | Diagnose and fix a reported issue | [Fix issue](../../.agents/skills/fix-issue/SKILL.md) |
 | Document a feature or contract change | [Document feature](../../.agents/skills/document-feature/SKILL.md) |
 | Review a change | [Review](../../.agents/skills/review/SKILL.md) |
