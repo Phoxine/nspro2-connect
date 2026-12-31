@@ -4,15 +4,15 @@
 
 <!-- Explain what changed, why, and how to verify the expected behavior. -->
 
-## Change type
-
-- [ ] Feature
-- [ ] Bug fix
-- [ ] Tooling or CI
-- [ ] Documentation
-- [ ] Planning guidance
-- [ ] Refactor
-- [ ] Tests
+## Type of Change
+<!-- Mark the relevant option with an "x" -->
+- [ ] `feat`: New product feature
+- [ ] `fix`: Bug fix
+- [ ] `chore`: Development tooling, CI, or repository maintenance
+- [ ] `docs`: Documentation updates
+- [ ] `release`: Preparation for an upcoming release
+- [ ] `refactor`: Code refactoring without functional changes
+- [ ] `test`: Test coverage or test maintenance
 
 ## Related issues
 

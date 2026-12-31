@@ -38,7 +38,19 @@ Run all commands from the [workspace root](../Cargo.toml). `cargo build --locked
 
 ## GitHub Flow
 
-Once the first reviewed snapshot exists on `origin/main`, use a separate worktree and branch for each change. Choose a short name under `feat/`, `fix/`, `docs/`, `plan/`, `refactor/`, `test/` or `chore/`. From the primary checkout, for example, run the following.
+Once the first reviewed snapshot exists on `origin/main`, use a separate worktree and branch for each change. Choose a short branch name with the prefix that matches the change.
+
+| Prefix | Use |
+| --- | --- |
+| `feat/` | New product feature |
+| `fix/` | Bug fix |
+| `chore/` | Development tooling, CI, or repository maintenance |
+| `docs/` | Documentation updates |
+| `release/` | Preparation for an upcoming release |
+| `refactor/` | Code refactoring without functional changes |
+| `test/` | Test coverage or test maintenance |
+
+The following example creates a documentation branch from the primary checkout.
 
 ```sh
 git status --short --branch
