@@ -27,9 +27,9 @@ Use NSPro2 Connect to connect one Nintendo Switch 2 Pro Controller over Bluetoot
 
 ## Quick start
 
-[GitHub Releases](https://github.com/Phoxine/nspro2-connect/releases) will provide the standard Windows 11 x64 `NSPro2-Connect-v0.1.0-windows-x64-standard.exe`. Once it is available, download it and follow the [user guide](docs/user-guide/README.md#download-and-run) to verify the SHA-256 checksum and launch the app. Simulation and Input test work before you set up WinUHid.
+Download the standard Windows 11 x64 `NSPro2-Connect-v0.1.0-windows-x64-standard.exe` from [GitHub Releases](https://github.com/Phoxine/nspro2-connect/releases/tag/v0.1.0). Follow the [user guide](docs/user-guide/README.md#download-and-run) to verify the SHA-256 checksum and launch the app. Simulation and Input test work before you set up WinUHid.
 
-The first prebuilt release is pending. To try the app now or contribute, build it from source.
+To contribute, build the app from source.
 
 <details>
 <summary>Build from source</summary>
