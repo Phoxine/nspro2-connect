@@ -31,6 +31,8 @@ jobs:
           if ($LASTEXITCODE -or !$vs) { throw 'MSVC build tools unavailable.' }
           Import-Module "$vs/Common7/Tools/Microsoft.VisualStudio.DevShell.dll"
           Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
+          rustup toolchain install --no-self-update
+          if ($LASTEXITCODE) { throw 'The pinned Rust toolchain is required.' }
           rustup component add rust-docs
           if ($LASTEXITCODE) { throw 'Rust standard library notice component unavailable.' }
           $out = "$env:RUNNER_TEMP/standard-release"
