@@ -13,4 +13,16 @@ For a whole-project review, inventory the checkout and check implementation stat
 - Check Windows API and driver ownership, cleanup, FFI safety assumptions, dependency changes, and logs for protected data where relevant. Distinguish portable tests from actual Windows and Steam validation.
 - For Codex changes, check configuration and resource paths, approvals, and unexpected command or network side effects. Check that documents describe implemented or explicitly planned behavior.
 
-Report actionable findings first, ordered by severity, with file and line, effect, and a concrete correction. Identify material checks that could not run. When fixing findings is in scope, re-review affected files after corrections.
+## Output format
+
+Classify the review using one of these outcomes.
+
+- **PASS** — No issues found.
+- **WARN** — Non-blocking findings remain.
+- **FAIL** — Findings require fixes.
+
+Report actionable findings in severity order with the file and line, impact, and suggested fix. Identify material checks that could not run.
+
+## Remediation loop
+
+For implementation work, address actionable findings and request a fresh review of the changes. Repeat until no blocking findings remain, with at most five fix-and-re-review cycles. If the fifth re-review still fails, report each remaining finding and why it could not be resolved. Record unresolved non-blocking findings and their rationale in the final report. If a blocking finding cannot be resolved, report the blocker and leave the review outcome as **FAIL**.
