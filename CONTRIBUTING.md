@@ -21,8 +21,8 @@ Core tests require no hardware. Use Simulation to check the interface without a 
    ```sh
    git remote add upstream https://github.com/Phoxine/nspro2-connect.git
    git fetch upstream
-   git worktree add --no-track -b fix/input ../nspro2-connect-input upstream/main
-   cd ../nspro2-connect-input
+   git worktree add --no-track -b fix/input ../nspro2-connect-worktrees/fix-input upstream/main
+   cd ../nspro2-connect-worktrees/fix-input
    ```
 
    Add the remote only once. For branches in the project repository, follow [GitHub Flow](docs/development.md#github-flow).

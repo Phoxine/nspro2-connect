@@ -50,7 +50,7 @@ Once the first reviewed snapshot exists on `origin/main`, use a separate worktre
 | `refactor/` | `refactor/<description>` | Code refactoring without functional changes |
 | `test/` | `test/<description>` | Test coverage or test maintenance |
 
-Place new task worktrees in `nspro2-connect-worktrees/<task-slug>/` next to the primary checkout. For example, use `nspro2-connect-worktrees/setup/` for the `docs/setup` branch. Run the following example from the primary checkout. From a task worktree, locate the primary checkout with `git worktree list` before choosing the absolute destination.
+Place new task worktrees in `nspro2-connect-worktrees/<task-slug>/` next to the primary checkout. For example, use `nspro2-connect-worktrees/setup/` for the `docs/setup` branch. Run the following example from the primary checkout in a POSIX shell. On Windows, use Git Bash for this block. From a task worktree, locate the primary checkout with `git worktree list` before choosing the absolute destination.
 
 ```sh
 git status --short --branch
