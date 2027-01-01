@@ -125,6 +125,12 @@ build_windows --features audio-probe
 build_windows
 ```
 
+## Dependency updates
+
+[Dependabot](../.github/dependabot.yml) checks Cargo and GitHub Actions weekly. Each ecosystem groups minor and patch version updates and leaves major updates separate. Repository administrators manage the dependency graph, alerts and security updates separately in GitHub.
+
+Review the lockfile or action changes, verify full action commit pins and inspect PR checks before manual merge. For missing proposals, check the Dependabot update log for the affected ecosystem. For failed checks, reproduce the failure at the proposed revision and resolve or split incompatible updates before merging. The PR RustSec audit still runs independently.
+
 ## Standard v0.1.0 release
 
 Use the [release procedure](release.md) to build, review and publish the Windows 11 x64 candidate. The release workflow uses the default playback build.
