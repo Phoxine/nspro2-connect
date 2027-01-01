@@ -21,7 +21,15 @@ NSPro2 Connect lets you use one Nintendo Switch 2 Pro Controller over Bluetooth 
 
 ## Subagent Orchestration Strategy
 
-Use specialized subagents for independent work when delegation is available and authorized under higher-priority session instructions. Scope assignments to avoid overlapping edits and keep hardware operations and repository delivery in the primary session. Follow the [delegation workflow](docs/codex/workflows.md#subagent-delegation) for role selection, validation, review, and reporting.
+Use specialized subagents for independent work when delegation is available and authorized under higher-priority session instructions. Scope assignments to avoid overlapping edits.
+
+- Use `explorer`, when available, for focused read-only exploration of unfamiliar modules or cross-layer dependencies.
+- Use `tech_researcher` for read-only comparisons of uncertain BLE, virtual controller, Windows API, audio, or dependency choices.
+- Use `test_runner` for independent Cargo checks or CI failure analysis. Keep pre-push validation and hardware checks in the primary session.
+- Use `test_doc_worker` for focused Rust tests or feature documentation needed after implementing behavior. Assign only the relevant test and documentation paths.
+- When review is requested or before finalizing a change or running pre-push validation, use the project [review skill](.agents/skills/review/SKILL.md) from a regular Codex session to dispatch `code_reviewer`.
+
+Keep hardware operations and repository delivery in the primary session. See the [delegation workflow](docs/codex/workflows.md#subagent-delegation) for role boundaries, validation, and reporting.
 
 ## Git workflow
 
