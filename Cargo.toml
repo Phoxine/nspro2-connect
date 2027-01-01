@@ -16,4 +16,4 @@ btleplug = "0.13.7"
 futures-util = "0.3.34"
 opus = "0.4.0"
 tokio = { version = "1.54.2", features = ["macros", "rt-multi-thread", "signal", "time"] }
-windows-sys = "0.61.2"
+windows-sys = "0.101.0"

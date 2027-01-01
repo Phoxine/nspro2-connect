@@ -143,6 +143,7 @@
 "windows-reference v0.101.0","MIT OR Apache-2.0","yes","license-apache-2.0 license-mit","registry+https://github.com/rust-lang/crates.io-index","f0a017bb8eab108f37103deaa4eaad24ce324c30c6f72628a59250be24c87466"
 "windows-result v0.101.0","MIT OR Apache-2.0","yes","license-apache-2.0 license-mit","registry+https://github.com/rust-lang/crates.io-index","a02baed928b12dbc90e3a37d1504af179d275e13427510f6bcded0607c9251a7"
 "windows-strings v0.101.0","MIT OR Apache-2.0","yes","license-apache-2.0 license-mit","registry+https://github.com/rust-lang/crates.io-index","3301e29c2a308301e0e84fe4242684b1310864f3e15aba65b4ae41f1a44f7f95"
+"windows-sys v0.101.0","MIT OR Apache-2.0","yes","license-apache-2.0 license-mit","registry+https://github.com/rust-lang/crates.io-index","eed2df9f5f458664c87437f6758f0d93085b06433bf66b2b84c23c19f3d2012c"
 "windows-threading v0.101.0","MIT OR Apache-2.0","yes","license-apache-2.0 license-mit","registry+https://github.com/rust-lang/crates.io-index","4e1e41d72a0564ebe2cbb9487ed918acfc71d541683b84816a424dc3c7939592"
 "windows-time v0.101.0","MIT OR Apache-2.0","yes","license-apache-2.0 license-mit","registry+https://github.com/rust-lang/crates.io-index","186ef23b1710095987bf5281bd19e3669934d4353946f24cbdcfd0ed4f2deff6"
 "windows_x86_64_msvc v0.52.6","MIT OR Apache-2.0","yes","license-apache-2.0 license-mit","registry+https://github.com/rust-lang/crates.io-index","589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"

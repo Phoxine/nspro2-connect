@@ -108,7 +108,7 @@ fn clear_files(dir: &Path) -> io::Result<()> {
         fs::remove_file(file)?;
     }
     for writer in writers {
-        let disposition = FILE_DISPOSITION_INFO { DeleteFile: true };
+        let disposition = FILE_DISPOSITION_INFO { DeleteFile: 1 };
         // SAFETY: mark the exact exclusive handle for deletion at close.
         // The initialized structure lives until the synchronous call returns.
         if unsafe {
