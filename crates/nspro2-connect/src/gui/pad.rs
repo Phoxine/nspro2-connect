@@ -114,7 +114,7 @@ impl Pad {
         // Pointer-only sticks should not take a Tab stop before the buttons.
         let sense = Sense::drag() - Sense::focusable_noninteractive();
         let drag = self.simulate.then(|| {
-            ui.interact(area, ui.id().with(("stick", index)), sense)
+            ui.interact(area, ui.scope_id().with(("stick", index)), sense)
                 .on_hover_cursor(CursorIcon::Grab)
         });
         if let Some(drag) = &drag
@@ -208,7 +208,7 @@ pub(super) fn show(
         let center = pad.point(x, y);
         let area = Rect::from_center_size(center, vec2(w, h) * s);
         let highlighted = if simulate {
-            let id = ui.id().with(("pad_button", index));
+            let id = ui.scope_id().with(("pad_button", index));
             let mut response = ui.interact(area, id, Sense::click_and_drag());
             if matches!(index, 4 | 12) {
                 // Follow the shoulder ends without adding extra Tab stops.

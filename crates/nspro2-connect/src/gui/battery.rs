@@ -75,7 +75,7 @@ impl Reading {
         };
         ui.interact(
             cell.union(bounds),
-            ui.id().with("battery"),
+            ui.scope_id().with("battery"),
             egui::Sense::hover(),
         )
         .on_hover_text(format!("{}\n{}", self.text(lang), Msg::Hint.text(lang)));

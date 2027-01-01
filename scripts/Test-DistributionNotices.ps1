@@ -1,15 +1,18 @@
 # Run at the workspace root with the locked Cargo archives and pinned Rust toolchain cached.
 $ErrorActionPreference = 'Stop'
 $result = & "$PSScriptRoot/New-PlaybackEvidence.ps1" -DistributionReview
-if ($result.Packages -ne 173 -or
-    $result.SHA256 -cne '5803755553A2591663A6E478ACE2ACAA77750BD15956D4E5F0D526FFA81AD5D5') {
+if ($result.Packages -ne 179 -or
+    $result.SHA256 -cne '97FBC220CF62D8BBFAA8CDCEBDD10ADC065A705A6B682FFE35CB9D65C0FAC00A') {
     throw 'Distribution notices differ from the reviewed output.'
 }
 $notice = [IO.File]::ReadAllText($result.Path)
 foreach ($required in @(
     'Copyright 2020 Nonpolynomial Labs LLC.',
     'Copyright (c) 2010-2011 Dmitry Vyukov.',
-    'Copyright (c) 2020 Gilad Naaman, Ralf Jung',
+    'Copyright (c) HarfBuzz developers',
+    'Copyright 2025 the Vello Authors and the Parley Authors',
+    '--- fonts/egui-icons.txt ---',
+    '--- LICENSE-UNICODE ---',
     'Copyright (c) 2021 Google Inc.',
     'https://www.w3.org/TR/2017/CR-uievents-key-20170601/',
     'https://www.w3.org/TR/css-ui-3/#cursor'

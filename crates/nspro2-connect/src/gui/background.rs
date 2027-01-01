@@ -328,7 +328,7 @@ mod tests {
             ..Default::default()
         };
         let mut passes = 0;
-        let _ = ctx.run_ui(Default::default(), |ui| {
+        let _ = crate::gui::test_frame(&ctx, Default::default(), |ui| {
             let ctx = ui.ctx();
             assert!(!app.take_restore_focus(ctx));
             if passes == 0 {
@@ -339,7 +339,7 @@ mod tests {
         });
         assert_eq!(passes, 2);
         assert!(!app.hidden);
-        let _ = ctx.run_ui(Default::default(), |ui| {
+        let _ = crate::gui::test_frame(&ctx, Default::default(), |ui| {
             let ctx = ui.ctx();
             assert!(app.take_restore_focus(ctx));
             assert!(!app.take_restore_focus(ctx));

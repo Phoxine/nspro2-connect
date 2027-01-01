@@ -78,7 +78,7 @@ impl Preview {
     pub(super) fn dialogs(&mut self, ctx: &egui::Context) {
         let lang = self.locale.language();
         if self.confirm_reset {
-            let popup = egui::Modal::new("reset".into()).show(ctx, |ui| {
+            let popup = egui::Modal::new(egui::Id::unique("reset")).show(ctx, |ui| {
                 ui.set_width(410.);
                 ui.heading(Msg::Reset.text(lang));
                 ui.label(Msg::ConfirmReset.text(lang));
@@ -97,7 +97,7 @@ impl Preview {
                 self.confirm_reset = false;
             }
         } else if self.confirm_back {
-            let popup = egui::Modal::new("leave".into()).show(ctx, |ui| {
+            let popup = egui::Modal::new(egui::Id::unique("leave")).show(ctx, |ui| {
                 ui.set_width(410.);
                 ui.heading(Msg::Changes.text(lang));
                 ui.horizontal(|ui| {
@@ -283,7 +283,7 @@ impl Preview {
             self.search.clear();
         }
         egui::Popup::from_toggle_button_response(&button)
-            .id(ui.id().with(("mapping", i)))
+            .id(ui.scope_id().with(("mapping", i)))
             .align(if target.center().y > ui.ctx().content_rect().center().y {
                 egui::RectAlign::TOP_START
             } else {

@@ -584,7 +584,7 @@ fn only_successful_uninstall_with_opt_in_offers_personal_cleanup() {
         dialog.result = Some(rx);
         assert!(!app.can_toggle());
         tx.send(Ok(code)).unwrap();
-        let _ = ctx.run_ui(Default::default(), |ui| {
+        let _ = crate::gui::test_frame(&ctx, Default::default(), |ui| {
             app.files_dialog(ui, Language::English);
         });
         let dialog = app.files.as_ref().unwrap();
@@ -652,13 +652,13 @@ fn header_alerts_open_maintenance_without_requesting_a_connection() {
         };
         app.inventory.report.as_mut().unwrap().expiry = expiry;
         let lang = app.locale.language();
-        let frame = ctx.run_ui(Default::default(), |ui| app.show(ui));
+        let frame = crate::gui::test_frame(&ctx, Default::default(), |ui| app.show(ui));
         let button = visible_label(&frame, title.text(lang));
         let input = egui::RawInput {
             events: click(button.center()),
             ..Default::default()
         };
-        let _ = ctx.run_ui(input, |ui| app.show(ui));
+        let _ = crate::gui::test_frame(&ctx, input, |ui| app.show(ui));
         let dialog = app.files.unwrap();
         assert!(dialog.tab == Tab::Maintenance && dialog.retry_generation.is_none());
     }

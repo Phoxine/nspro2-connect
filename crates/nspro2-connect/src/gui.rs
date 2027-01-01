@@ -37,6 +37,18 @@ mod tray;
 use eframe::egui::{self, Align2, Color32, FontId, Key, Rect, RichText, Ui, Vec2, pos2, vec2};
 use nspro2_core::controller::{Layout, SOURCES, xbox_stick};
 
+// Headless tests inspect layout and events without a renderer to upload textures.
+#[cfg(test)]
+fn test_frame(
+    ctx: &egui::Context,
+    input: egui::RawInput,
+    draw: impl FnMut(&mut Ui),
+) -> egui::FullOutput {
+    let mut output = ctx.run_ui(input, draw);
+    output.textures_delta.clear();
+    output
+}
+
 const HEIGHT: f32 = 34.;
 // Leave room between adjacent controller panel actions.
 const ACTION_GAP: f32 = 24.;
@@ -298,10 +310,7 @@ fn label(ui: &Ui, rect: Rect, align: Align2, text: &str, size: f32, color: Color
 }
 
 fn schedule_poll(ctx: &egui::Context, remaining: Duration) {
-    // egui 0.33 subtracts predicted_dt from repaint delays. Our deadline is
-    // the start of the next poll, so don't let that turn 60 Hz into a busy loop.
-    let prediction = ctx.input(|i| Duration::try_from_secs_f32(i.predicted_dt).unwrap_or_default());
-    ctx.request_repaint_after(remaining.saturating_add(prediction));
+    ctx.request_repaint_after(remaining);
 }
 
 fn preview_input(ui: &Ui) -> ([bool; 21], [Vec2; 2]) {
@@ -521,7 +530,7 @@ impl Preview {
         let pixel = pixel::enabled(ctx);
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(if pixel { pixel::BACKDROP } else { BG }))
-            .show_inside(root, |ui| {
+            .show(root, |ui| {
                 let rect = ui.max_rect();
                 if pixel && !self.settings && rect.width() >= 1000. {
                     for key in [egui::TextStyle::Body, egui::TextStyle::Button] {
@@ -591,7 +600,7 @@ impl Preview {
         let lang = self.locale.language();
         if let Some((notice, error)) = &self.error {
             let mut manage = false;
-            let popup = egui::Modal::new("error".into()).show(ctx, |ui| {
+            let popup = egui::Modal::new(egui::Id::unique("error")).show(ctx, |ui| {
                 ui.set_max_width(480.);
                 #[cfg(feature = "offline-bundle")]
                 if matches!(notice, Notice::MissingDll | Notice::MissingDriver) {
@@ -693,7 +702,7 @@ impl Preview {
                     ink
                 })
                 .margin(egui::Margin::symmetric(8, 0))
-                .vertical_align(egui::Align::Center)
+                .align(egui::Align2::LEFT_CENTER)
                 .hint_text(preferences::StandardNotice::Path.text(lang)),
         );
         if let Some(line) = tail {
@@ -1046,7 +1055,7 @@ impl Preview {
         } else {
             let text = active.join("     ·     ");
             label(ui, status, Align2::CENTER_CENTER, &text, 18., CYAN);
-            ui.interact(status, ui.id().with("outputs"), egui::Sense::hover())
+            ui.interact(status, ui.scope_id().with("outputs"), egui::Sense::hover())
                 .on_hover_text(text);
         }
 

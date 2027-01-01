@@ -62,7 +62,7 @@ pub(crate) fn run(sid: &OsStr, lang: &OsStr, theme: &OsStr) -> ExitCode {
 }
 
 fn configure(ctx: &egui::Context, language: Language, pixel: bool) {
-    ctx.data_mut(|d| d.insert_temp(egui::Id::new("pixel_theme"), pixel));
+    ctx.data_mut(|d| d.insert_temp(egui::Id::unique("pixel_theme"), pixel));
     gui::setup(ctx);
     let mut locale = Locale::default();
     locale.preference = LanguagePreference::Manual(language);
@@ -342,7 +342,7 @@ impl eframe::App for Window {
 fn draw(app: &mut Window, root: &mut egui::Ui) {
     egui::CentralPanel::default()
         .frame(egui::Frame::new().inner_margin(22).fill(gui::BG))
-        .show_inside(root, |ui| {
+        .show(root, |ui| {
             egui::ScrollArea::vertical().show(ui, |ui| app.content(ui));
         });
     pixel::finish(root.ctx());
@@ -395,7 +395,8 @@ mod tests {
                     Rc::new(Cell::new(3)),
                 );
                 let frame = |app: &mut Window, events| {
-                    ctx.run_ui(
+                    crate::gui::test_frame(
+                        &ctx,
                         egui::RawInput {
                             screen_rect: Some(egui::Rect::from_min_size(
                                 egui::Pos2::ZERO,

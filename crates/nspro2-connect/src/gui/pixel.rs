@@ -18,18 +18,18 @@ const LIGHT: Color32 = Color32::from_rgb(136, 146, 194);
 const MID: Color32 = Color32::from_rgb(82, 95, 141);
 
 pub(super) fn enabled(ctx: &Context) -> bool {
-    ctx.data(|d| d.get_temp(Id::new("pixel_theme")).unwrap_or(true))
+    ctx.data(|d| d.get_temp(Id::unique("pixel_theme")).unwrap_or(true))
 }
 
 pub(super) fn typography(ctx: &Context, pixel: bool) {
-    use egui::epaint::AlphaFromCoverage;
+    use egui::epaint::FontColorTransferFunction;
     ctx.global_style_mut(|style| {
         let v = &mut style.visuals;
         v.override_text_color = Some(if pixel { CREAM } else { TEXT });
-        v.text_options.alpha_from_coverage = if pixel {
-            AlphaFromCoverage::Gamma(0.26)
+        v.text_options.color_transfer_function = if pixel {
+            FontColorTransferFunction::Gamma(0.26)
         } else {
-            AlphaFromCoverage::DARK_MODE_DEFAULT
+            FontColorTransferFunction::DARK_MODE_DEFAULT
         };
     });
 }
@@ -42,7 +42,7 @@ pub(super) fn toggle(ui: &mut Ui, lang: Language) {
         .changed()
     {
         ui.ctx()
-            .data_mut(|d| d.insert_temp(Id::new("pixel_theme"), checked));
+            .data_mut(|d| d.insert_temp(Id::unique("pixel_theme"), checked));
         typography(ui.ctx(), checked);
         ui.ctx().request_repaint();
     }

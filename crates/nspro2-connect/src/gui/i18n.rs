@@ -84,14 +84,35 @@ struct Face {
     language: Language,
     name: &'static str,
     bytes: Vec<u8>,
-    y_offset_factor: f32,
+}
+
+fn windows_fonts() -> PathBuf {
+    PathBuf::from(std::env::var_os("WINDIR").unwrap_or_else(|| r"C:\Windows".into())).join("Fonts")
+}
+
+fn font_definitions(ordered: impl IntoIterator<Item = &'static Face>) -> egui::FontDefinitions {
+    static SYMBOLS: OnceLock<Option<Vec<u8>>> = OnceLock::new();
+    let symbols = SYMBOLS.get_or_init(|| std::fs::read(windows_fonts().join("seguisym.ttf")).ok());
+    let mut fonts = egui::FontDefinitions::default();
+    // Keep symbols available even when no East Asian language pack is installed.
+    let faces = ordered
+        .into_iter()
+        .map(|face| (face.name, &face.bytes))
+        .chain(symbols.as_ref().map(|bytes| ("Segoe UI Symbol", bytes)));
+    for (name, bytes) in faces {
+        let data = egui::FontData::from_static(bytes);
+        fonts.font_data.insert(name.into(), data.into());
+        for family in fonts.families.values_mut() {
+            family.push(name.into());
+        }
+    }
+    fonts
 }
 
 fn faces() -> &'static [Face] {
     static FACES: OnceLock<Vec<Face>> = OnceLock::new();
     FACES.get_or_init(|| {
-        let dir = PathBuf::from(std::env::var_os("WINDIR").unwrap_or_else(|| r"C:\Windows".into()))
-            .join("Fonts");
+        let dir = windows_fonts();
         [
             (
                 Language::Traditional,
@@ -108,17 +129,13 @@ fn faces() -> &'static [Face] {
         ]
         .into_iter()
         .filter_map(|(language, name, files)| {
-            let (file, bytes) = files.iter().find_map(|&file| {
-                std::fs::read(dir.join(file))
-                    .ok()
-                    .map(|bytes| (file, bytes))
-            })?;
+            let bytes = files
+                .iter()
+                .find_map(|file| std::fs::read(dir.join(file)).ok())?;
             Some(Face {
                 language,
                 name,
                 bytes,
-                // Yu Gothic Medium sits about 4 points above the Latin face at 15 pt.
-                y_offset_factor: if file == "YuGothM.ttc" { 4. / 15. } else { 0. },
             })
         })
         .collect()
@@ -161,18 +178,9 @@ impl Locale {
     }
 
     pub(super) fn install(&self, ctx: &egui::Context) {
-        let mut fonts = egui::FontDefinitions::default();
         let mut ordered: Vec<_> = faces().iter().collect();
         ordered.sort_by_key(|face| face.language != self.language());
-        for face in ordered {
-            let mut data = egui::FontData::from_static(&face.bytes);
-            data.tweak.y_offset_factor = face.y_offset_factor;
-            fonts.font_data.insert(face.name.into(), data.into());
-            for family in fonts.families.values_mut() {
-                family.push(face.name.into());
-            }
-        }
-        ctx.set_fonts(fonts);
+        ctx.set_fonts(font_definitions(ordered));
     }
 
     pub(super) fn radios(&mut self, ui: &mut egui::Ui, follow_system: &str) {
@@ -238,6 +246,21 @@ mod tests {
     }
 
     #[test]
+    fn pad_symbols_render_without_language_packs() {
+        let ctx = egui::Context::default();
+        ctx.set_fonts(font_definitions([]));
+        let _ = crate::gui::test_frame(&ctx, Default::default(), |ui| {
+            ui.fonts_mut(|fonts| {
+                for ch in "▼▶◀▲−●".chars() {
+                    assert!(
+                        fonts.has_glyph(&egui::FontId::proportional(13.), ch),
+                        "{ch}"
+                    );
+                }
+            });
+        });
+    }
+    #[test]
     fn cjk_and_latin_glyphs_align() {
         for (language, sample) in [
             (Japanese, "A語ト"),
@@ -248,7 +271,7 @@ mod tests {
             if name(language).is_none() {
                 continue;
             }
-            for scale in [1.0, 1.25, 1.5] {
+            for scale in [1.0, 1.25, 1.5, 2.0] {
                 let ctx = egui::Context::default();
                 ctx.set_pixels_per_point(scale);
                 Locale {
@@ -256,7 +279,7 @@ mod tests {
                     preference: LanguagePreference::System,
                 }
                 .install(&ctx);
-                let _ = ctx.run_ui(Default::default(), |ui| {
+                let _ = crate::gui::test_frame(&ctx, Default::default(), |ui| {
                     let ctx = ui.ctx();
                     ctx.fonts_mut(|fonts| {
                         let galley = fonts.layout_no_wrap(
@@ -296,7 +319,7 @@ mod tests {
             };
             assert_eq!(locale.language(), language);
             locale.install(&ctx);
-            let _ = ctx.run_ui(Default::default(), |ui| {
+            let _ = crate::gui::test_frame(&ctx, Default::default(), |ui| {
                 let ctx = ui.ctx();
                 ctx.fonts_mut(|fonts| {
                     assert!(fonts.has_glyphs(&egui::FontId::proportional(15.), native));

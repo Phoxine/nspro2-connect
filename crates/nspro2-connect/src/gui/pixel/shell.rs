@@ -5,7 +5,7 @@ use eframe::egui::{
 };
 
 fn paint(p: &Painter, name: &'static str, rect: Rect, build: impl FnOnce() -> ColorImage) {
-    let id = Id::new(name);
+    let id = Id::unique(name);
     let texture = p
         .ctx()
         .data(|d| d.get_temp::<TextureHandle>(id))
@@ -159,13 +159,13 @@ fn stick_feedback_keeps_the_same_outline_and_marks_both_parts() {
     for cap in [false, true] {
         let idle = stick_sprite(cap, false);
         let active = stick_sprite(cap, true);
-        assert_eq!(idle.size, active.size);
-        assert!(!idle.pixels.contains(&CYAN));
-        assert!(active.pixels.contains(&CYAN));
+        assert_eq!(idle.resolution(), active.resolution());
+        assert!(!idle.pixels().contains(&CYAN));
+        assert!(active.pixels().contains(&CYAN));
         assert!(
-            idle.pixels
+            idle.pixels()
                 .iter()
-                .zip(&active.pixels)
+                .zip(active.pixels())
                 .all(|(a, b)| a.a() == b.a())
         );
         let center = idle.width() / 2;

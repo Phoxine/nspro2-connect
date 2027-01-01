@@ -47,7 +47,7 @@ impl Preview {
             )
             .on_hover_text(title);
         response.widget_info(|| {
-            egui::WidgetInfo::labeled(egui::WidgetType::Button, response.enabled(), title)
+            egui::WidgetInfo::labeled(egui::Role::Button, response.enabled(), title)
         });
         // Draw the gear in both skins without depending on a symbol font.
         let center = response.rect.center();

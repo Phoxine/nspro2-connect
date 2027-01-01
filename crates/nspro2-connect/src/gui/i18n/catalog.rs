@@ -56,7 +56,7 @@ pub(in crate::gui) fn check(rows: &[[&'static str; 5]]) {
     {
         locale.preference = LanguagePreference::Manual(lang);
         locale.install(&ctx);
-        let _ = ctx.run_ui(Default::default(), |ui| {
+        let _ = crate::gui::test_frame(&ctx, Default::default(), |ui| {
             let ctx = ui.ctx();
             ctx.fonts_mut(|fonts| {
                 for row in rows {
