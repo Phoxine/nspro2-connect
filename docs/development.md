@@ -18,6 +18,23 @@ Use Git and Rust 1.100.1 with Cargo, rustfmt, and Clippy. This is both the minim
 
 Run all commands from the [workspace root](../Cargo.toml). `cargo build --locked` builds the default member `nspro2-connect`, and `cargo run --locked -- --version` checks the CLI. The four example entry points live in `crates/nspro2-connect/examples/`. They call the [core and adapter libraries](../ARCHITECTURE.md#code-map). See the [test guide](testing.md) for probe commands and hardware checks. Use `--workspace` to include the libraries’ own tests. The default build and full checks require CMake on PATH and a C compiler for bundled libopus.
 
+## Quality checks
+
+The [quality workflow](../.github/workflows/quality.yml) runs four checks on every PR to `main`. Reproduce them from the repository root in Bash with actionlint 1.7.12, cargo-deny 0.22.3, Node.js 22 or later and lychee 0.25.0.
+
+```bash
+actionlint -shellcheck=
+cargo deny --locked check licenses bans sources
+cargo deny --locked --no-default-features check licenses bans sources
+cargo deny --locked --features audio-probe check licenses bans sources
+git ls-files -z -- '*.md' | xargs -0 npm exec --yes --ignore-scripts --package=markdownlint-cli2@0.25.0 -- markdownlint-cli2
+git ls-files -z -- '*.md' | xargs -0 lychee --offline --include-fragments
+```
+
+Workflow Lint disables optional ShellCheck integration for consistent results. Cargo Deny uses the [Windows x64 dependency policy](../deny.toml) for all three configurations. It checks license approvals and sources, warns about duplicate versions, and limits the font license exception to `epaint_default_fonts`. The RustSec audit and release notice checks remain separate.
+
+Markdown Lint accommodates long lines, language navigation, templates, bold notices and the HTML elements used by the guides. Documentation Link Check checks local files and fragments offline. Both commands use tracked Markdown so private execution plans stay local.
+
 ## Windows setup and preflight
 
 1. Install Git for Windows to clone and update the repository. Open the project root in native Windows PowerShell for the checks below.

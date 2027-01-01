@@ -1,0 +1,85 @@
+name: Pull request quality
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-quality-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  workflows:
+    name: Workflow Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Check workflows with actionlint
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o actionlint.tar.gz https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  actionlint.tar.gz' | sha256sum -c -
+          tar -xzf actionlint.tar.gz actionlint
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/actionlint" -shellcheck=
+
+  dependencies:
+    name: Cargo Deny
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Check Windows dependency policy for all public configurations
+        run: |
+          rustup toolchain install --no-self-update
+          cd "$RUNNER_TEMP"
+          package=cargo-deny-0.22.3-x86_64-unknown-linux-musl
+          curl -fsSL --retry 3 -o deny.tar.gz "https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.3/$package.tar.gz"
+          echo 'f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c  deny.tar.gz' | sha256sum -c -
+          tar -xzf deny.tar.gz "$package/cargo-deny"
+          export PATH="$RUNNER_TEMP/$package:$PATH"
+          cd "$GITHUB_WORKSPACE"
+          cargo deny --locked check licenses bans sources
+          cargo deny --locked --no-default-features check licenses bans sources
+          cargo deny --locked --features audio-probe check licenses bans sources
+
+  markdown:
+    name: Markdown Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Lint tracked Markdown files
+        run: |
+          git ls-files -z -- '*.md' | xargs -0 npm exec --yes --ignore-scripts --package=markdownlint-cli2@0.25.0 -- markdownlint-cli2
+
+  links:
+    name: Documentation Link Check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Verify local links and fragments in tracked Markdown files
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o lychee.tar.gz https://github.com/lycheeverse/lychee/releases/download/lychee-v0.25.0/lychee-x86_64-unknown-linux-gnu.tar.gz
+          echo '740b9737c542a8fb3f78e1c56542b72963b510c7183c2af15730d6f050d6481f  lychee.tar.gz' | sha256sum -c -
+          tar -xzf lychee.tar.gz --strip-components=1 lychee-x86_64-unknown-linux-gnu/lychee
+          cd "$GITHUB_WORKSPACE"
+          git ls-files -z -- '*.md' | xargs -0 "$RUNNER_TEMP/lychee" --offline --include-fragments
