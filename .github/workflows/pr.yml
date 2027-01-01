@@ -67,6 +67,27 @@ jobs:
             throw 'Validation tools did not report success.'
           }
 
+  distribution-evidence:
+    name: Distribution Evidence
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare the pinned toolchain and Windows archives
+        shell: bash
+        run: |
+          rustup toolchain install --no-self-update
+          rustup component add rust-docs
+          cargo fetch --locked --target x86_64-pc-windows-msvc
+      - name: Generate standard release notices from reviewed evidence
+        shell: powershell
+        run: ./scripts/New-PlaybackEvidence.ps1 -DistributionReview -StandardRelease | Format-List
+      - name: Verify the full inventory and rejection fixtures
+        shell: powershell
+        run: ./scripts/Test-DistributionNotices.ps1 | Format-List
+
   release:
     name: Release Build
     runs-on: windows-2025

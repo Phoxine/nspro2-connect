@@ -17,12 +17,17 @@ Keep raw captures in `captures/raw/`, logs in `logs/` and machine-specific exper
 
 ## Distribution notice review
 
-The review checks the Rust standard library notices in the `rust-docs` component. From the workspace root, install it once for the pinned toolchain with `rustup component add rust-docs`. With the locked Cargo archives cached, run the review and its automated checks in PowerShell.
+The **Distribution Evidence** PR job checks standard release notices and the full inventory without packaging or publishing a release. To reproduce it, run these commands in Windows PowerShell from the workspace root. The generator needs the pinned toolchain's `rust-docs` component for Rust standard library notices.
 
 ```powershell
-./scripts/New-PlaybackEvidence.ps1 -DistributionReview
+rustup toolchain install --no-self-update
+rustup component add rust-docs
+cargo fetch --locked --target x86_64-pc-windows-msvc
+./scripts/New-PlaybackEvidence.ps1 -DistributionReview -StandardRelease
 ./scripts/Test-DistributionNotices.ps1
 ```
+
+If a PR fails with `Unreviewed distribution input: Cargo.lock`, compare the locked versions, sources and checksums with the reviewed inventory. Check affected license texts and source credits, update the evidence and pins together, then rerun both scripts. The test script regenerates the full notices and checks their digest and rejection fixtures.
 
 The generator reads [tracked license evidence](../resources/licenses/) and writes `target/d20-notices/THIRD-PARTY-NOTICES.txt`. It uses Cargo offline and checks the dependency tree, lockfile, source archives, upstream license texts and Rust standard-library notices. Review version or evidence changes before updating the pinned digests. This review does not authorize distribution of the application, runtime, or driver.
 

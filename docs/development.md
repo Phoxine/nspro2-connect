@@ -82,9 +82,10 @@ cd "$worktree_root/setup"
 
 Review the diff, stage only intended paths and check `git diff --cached --check` before committing. Run the [push checks](#cargo-checks) and push the task branch with `git push -u origin HEAD`. Open a PR against `main` with the change, validation results and remaining hardware checks. Keep the branch up to date with the base. Use a normal merge from `origin/main` if needed and repeat validation.
 
-The [PR workflow](../.github/workflows/pr.yml) runs on every PR to `main`, including documentation changes. **Windows x64** runs the shared checks and explicitly builds all three public configurations. **Dependency audit** checks the locked dependencies against RustSec. Both checks must pass. The workflow also runs three jobs on every PR.
+The [PR workflow](../.github/workflows/pr.yml) runs on every PR to `main`, including documentation changes. **Windows x64** runs the shared checks and explicitly builds all three public configurations. **Dependency audit** checks the locked dependencies against RustSec. Both checks must pass. The workflow also runs four jobs on every PR.
 
 - **PowerShell Tests** runs the [synthetic validation fixtures](testing.md#session-and-latency-tools) in Windows PowerShell.
+- **Distribution Evidence** generates standard release notices, verifies the full reviewed inventory and tests rejection of missing or changed evidence. Follow the [distribution notice review](security.md#distribution-notice-review) when a dependency update changes `Cargo.lock`.
 - **Release Build** runs `cargo build --locked --release --target x86_64-pc-windows-msvc` with default playback and checks the executable's `--version` against Cargo metadata. Packaging and publication stay in the tag workflow.
 - **Core Linux** runs `cargo test --locked -p nspro2-core` on Ubuntu 24.04 with the pinned toolchain and default Core features.
 
