@@ -125,6 +125,24 @@ build_windows --features audio-probe
 build_windows
 ```
 
+## Dependency updates
+
+[Dependabot](../.github/dependabot.yml) checks Cargo and GitHub Actions weekly. It groups minor and patch version updates by area so reviewers can test or revert one group independently. Major updates stay separate. Repository administrators manage the dependency graph, alerts and security updates separately in GitHub.
+
+| Group | Dependencies |
+| --- | --- |
+| Bluetooth | `btleplug` |
+| Audio | `opus` |
+| GUI | `eframe`, `winit`, `raw-window-handle` |
+| Windows | `windows`, `windows-sys` |
+| Async | `tokio`, `futures-util` |
+| Other Cargo | Remaining crates, currently including `cc`, `libloading` and `toml_edit` |
+| GitHub Actions | All workflow actions |
+
+Dependabot uses the first matching group. Add new Cargo groups before the `cargo-other` wildcard. For crates below 1.0, check release notes for breaking changes even in minor updates.
+
+Review the lockfile or action changes, verify full action commit pins and inspect PR checks before manual merge. For missing proposals, check the Dependabot update log for the affected ecosystem. For failed checks, reproduce the failure at the proposed revision and resolve or split incompatible updates before merging. The PR RustSec audit still runs independently.
+
 ## Standard v0.1.0 release
 
 Use the [release procedure](release.md) to build, review and publish the Windows 11 x64 candidate. The release workflow uses the default playback build.

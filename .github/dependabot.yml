@@ -1,0 +1,49 @@
+version: 2
+# Group weekly minor and patch releases for review. Major updates stay individual.
+# Security updates are managed separately in the repository settings.
+updates:
+  - package-ecosystem: cargo
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      # Review BLE connection changes independently of audio playback.
+      cargo-bluetooth:
+        applies-to: version-updates
+        patterns: ["btleplug"]
+        update-types: ["minor", "patch"]
+      # Isolate codec changes for headphone playback testing.
+      cargo-audio:
+        applies-to: version-updates
+        patterns: ["opus"]
+        update-types: ["minor", "patch"]
+      # Review the UI framework and window handles together.
+      cargo-gui:
+        applies-to: version-updates
+        patterns: ["eframe", "winit", "raw-window-handle"]
+        update-types: ["minor", "patch"]
+      # Keep Windows API bindings together.
+      cargo-windows:
+        applies-to: version-updates
+        patterns: ["windows", "windows-sys"]
+        update-types: ["minor", "patch"]
+      # Review the async runtime and stream utilities together.
+      cargo-async:
+        applies-to: version-updates
+        patterns: ["tokio", "futures-util"]
+        update-types: ["minor", "patch"]
+      # First match wins. Keep this fallback last for all remaining crates.
+      cargo-other:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      # Review workflow action pins separately from application dependencies.
+      actions-minor-patch:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
