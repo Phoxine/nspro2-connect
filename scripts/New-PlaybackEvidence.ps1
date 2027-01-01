@@ -16,9 +16,9 @@ $review = Join-Path $evidence 'dependencies.csv'
 $creditsPath = Join-Path $evidence 'source-credits.csv'
 $creditPattern = '(?im)^\s*(?://|/\*|\*)\s*(Copyright\s*(?:\(c\)|\u00A9|\d)[^\r\n]+)'
 foreach ($entry in @(
-    @{Path='Cargo.lock'; Hash='11D3FB3FF3A61D0E5B78608C8904C868EF157B57E68171C0859C302C88CB08F8'},
-    @{Path=$review; Hash='391A5B41930873BE793DADA3481CD0E76DA42E68BCB2F04F13F92165ADC1EDA9'},
-    @{Path=$creditsPath; Hash='59C6F67143DB8ED82347CB56E1A63B777DE73344D34322D8130B9D477E9BBF42'}
+    @{Path='Cargo.lock'; Hash='F7876EE2D7096C58DF9BDC1D34C4BB5D2249FB61B2F326262E27E888181A2889'},
+    @{Path=$review; Hash='393D6B82F89E44E31CEAF44589EBE248E693DCBC782C4EA45E16962A0954B169'},
+    @{Path=$creditsPath; Hash='B14DBB00A0348C321E94439ACF8B9AAE2E447B8A5EFB8FB0EF6D7B11502503AB'}
 )) {
     $body = [IO.File]::ReadAllText((Get-Item -LiteralPath $entry.Path).FullName, $utf8)
     $sha = [Security.Cryptography.SHA256]::Create()
@@ -113,9 +113,9 @@ function Read-SourceLicenseBlocks([string]$Name, [string]$Selection) {
 $upstream = @{
     'clipboard-win' = @('DoumanAsh/clipboard-win','a71229f8eab05000491982a0e6b4b3e66b3e0c6c','LICENSE','C9BFF75738922193E67FA726FA225535870D2AA1059F91452C411736284AD566')
     'profiling' = @('aclysma/profiling','8271551172eb6fa4cba47369aedd93790c623df9','LICENSE-MIT','C8167FDEEED46D3F244D3F85C5BF998CE889343691C32BE2C61A8BC4B5C08333')
-    'egui' = @('emilk/egui','65cb282a198d2dd72b6ca2346cc73eba45b7a830','LICENSE-MIT','95CA92F5F8EA5231F1580B3A2A799E8260AF3114B900E1DEF5355A7F44BCF60C')
-    'accesskit' = @('AccessKit/accesskit','a55d3e1a18bb9ef0e4bccc9083fb13c3e0ad8969','LICENSE-MIT','23F18E03DC49DF91622FE2A76176497404E46CED8A715D9D2B67A7446571CCA3')
-    'accesskit-chromium' = @('AccessKit/accesskit','a55d3e1a18bb9ef0e4bccc9083fb13c3e0ad8969','LICENSE.chromium','845022E0C1DB1ABB41A6BA4CD3C4B674EC290F3359D9D3C78AE558D4C0ED9308')
+    'egui' = @('emilk/egui','4c9460b644b27168d16fdadf646f4390aab2250f','LICENSE-MIT','95CA92F5F8EA5231F1580B3A2A799E8260AF3114B900E1DEF5355A7F44BCF60C')
+    'accesskit' = @('AccessKit/accesskit','f3026222559c7f5f46d8f25cb7404de68eb149f0','LICENSE-MIT','23F18E03DC49DF91622FE2A76176497404E46CED8A715D9D2B67A7446571CCA3')
+    'accesskit-chromium' = @('AccessKit/accesskit','f3026222559c7f5f46d8f25cb7404de68eb149f0','LICENSE.chromium','845022E0C1DB1ABB41A6BA4CD3C4B674EC290F3359D9D3C78AE558D4C0ED9308')
     'WinUHid' = @('lurebat/WinUHid','d880a9f3a42580ea7f6b96d37201f965feb4b310','LICENSE','89A57A9A583A1A54000016FB9C5322C6B0A9C0A8136E21A3C8C2BB18992C3A62')
 }
 function Read-UpstreamLicense([string]$Id) {
@@ -141,18 +141,18 @@ $notice = @(
     'Opus patent terms and disclosures: https://opus-codec.org/license/'
     'Opus 1.6.1 is bundled through opusic-sys. See opus/COPYING below.'
     'Hack-Regular.ttf: Copyright (c) 2018 Source Foundry Authors / Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved.'
-    'NotoEmoji-Regular.ttf: Copyright 2013 Google Inc. All Rights Reserved.'
+    'NotoEmoji-Regular.ttf (optional crate asset, excluded from this build): Copyright 2013 Google Inc. All Rights Reserved.'
     'Ubuntu-Light.ttf: Copyright 2011 Canonical Ltd.  Licensed under the Ubuntu Font Licence 1.0'
-    'emoji-icon-font.ttf: See John Slegers license below.'
+    'egui-icons.ttf (subset of emoji-icon-font.ttf): See John Slegers license below.'
     'Additional source notices from the reviewed crates:'
     'arrayvec: Copyright 2012-2016 The Rust Project Developers. See http://rust-lang.org/COPYRIGHT.'
     'color: Copyright 2024 the Color Authors'
-    'fearless_simd: Copyright 2024, 2025 the Fearless_SIMD Authors'
+    'fearless_simd: Copyright 2024, 2025, 2026 the Fearless_SIMD Authors'
     'kurbo: Copyright 2018-2026 the Kurbo Authors'
     'linebender_resource_handle: Copyright 2022, 2024 the Raw Resource Handle Authors'
     'peniko: Copyright 2022, 2024 the Peniko Authors'
     'polycool: Copyright 2025 the Kurbo Authors'
-    'vello_common: Copyright 2024, 2025 the Vello Authors'
+    'vello_common: Copyright 2024, 2025, 2026 the Vello Authors'
     'vello_cpu: Copyright 2025, 2026 the Vello Authors'
     foreach ($row in $rows) {
         $name = $row.Package
@@ -162,7 +162,7 @@ $notice = @(
         }
         "===== $name | $($row.License) | evidence reviewed: $($row.Reviewed) ====="
         if ($name -eq 'clipboard-win v5.5.0') { 'Author per Cargo.toml: Douman' }
-        if ($name -eq 'accesskit v0.24.1') {
+        if ($name -eq 'accesskit v0.25.2') {
             # The upstream MIT text omits the notices in lib.rs and geometry.rs.
             'Copyright 2021 The AccessKit Authors. All rights reserved.'
             'Copyright 2023 The AccessKit Authors. All rights reserved.'
@@ -215,14 +215,6 @@ $notice = @(
             '--- src/mpsc/queue.rs notice ---'
             $queue = Read-CrateText $name 'src/mpsc/queue.rs'
             if ($queue -cnotmatch '(?s)\A(/\* Copyright.*?\*/)') { throw 'Missing queue.rs notice.' }
-            $Matches[1]
-        }
-        if ($name -ceq 'memoffset v0.9.1') {
-            '--- src/raw_field.rs notice ---'
-            $rawField = Read-CrateText $name 'src/raw_field.rs'
-            if ($rawField -cnotmatch '\A((?://(?![/!])[^\r\n]*\r?\n)+)') {
-                throw 'Missing raw_field.rs notice.'
-            }
             $Matches[1]
         }
         if ($name -ceq 'opusic-sys v0.7.9') {

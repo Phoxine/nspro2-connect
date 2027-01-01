@@ -233,7 +233,7 @@ impl Preview {
         let lang = self.locale.language();
         let state = &mut self.persistence;
         let Some(error) = state.failure else {
-            egui::CentralPanel::default().show_inside(root, |ui| {
+            egui::CentralPanel::default().show(root, |ui| {
                 ui.spinner();
                 ui.label(Notice::Wait.text(lang));
             });
@@ -246,7 +246,7 @@ impl Preview {
             Failure::Backup => Notice::BadBackup,
             Failure::Io => Notice::ReadError,
         };
-        egui::Modal::new("storage".into()).show(root.ctx(), |ui| {
+        egui::Modal::new(egui::Id::unique("storage")).show(root.ctx(), |ui| {
             ui.set_width(420.);
             ui.colored_label(super::ERROR, message.text(lang));
             super::report_button(ui, lang, message, self.mode);

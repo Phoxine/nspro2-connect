@@ -64,8 +64,8 @@ fn cancelling_verification_suppresses_late_errors_and_retry_checks_again() {
 fn primary_action_paints_dark_text_on_orange() {
     let ctx = egui::Context::default();
     setup(&ctx);
-    let output = ctx.run_ui(RawInput::default(), |root| {
-        egui::CentralPanel::default().show_inside(root, |ui| {
+    let output = crate::gui::test_frame(&ctx, RawInput::default(), |root| {
+        egui::CentralPanel::default().show(root, |ui| {
             ui.add(primary_button("Apply"));
         });
     });
@@ -91,14 +91,16 @@ fn primary_action_paints_dark_text_on_orange() {
 fn visible_session_schedules_a_delayed_repaint() {
     let ctx = egui::Context::default();
     for _ in 0..3 {
-        let _ = ctx.run_ui(RawInput::default(), |_| {});
+        let _ = crate::gui::test_frame(&ctx, RawInput::default(), |_| {});
     }
     for remaining in [
         Duration::from_nanos(16_666_667),
         Duration::from_millis(3),
         Duration::ZERO,
     ] {
-        let output = ctx.run_ui(RawInput::default(), |ui| schedule_poll(ui.ctx(), remaining));
+        let output = crate::gui::test_frame(&ctx, RawInput::default(), |ui| {
+            schedule_poll(ui.ctx(), remaining)
+        });
         assert_eq!(
             output.viewport_output[&egui::ViewportId::ROOT].repaint_delay,
             remaining
@@ -185,8 +187,8 @@ fn physical_snapshot_ignores_simulation_and_preserves_calibrated_values() {
             ],
             ..Default::default()
         };
-        let _ = ctx.run_ui(input, |root| {
-            egui::CentralPanel::default().show_inside(root, |ui| {
+        let _ = crate::gui::test_frame(&ctx, input, |root| {
+            egui::CentralPanel::default().show(root, |ui| {
                 result =
                     preview.draw_input(ui, Rect::from_min_size(egui::Pos2::ZERO, vec2(600., 430.)));
             });
@@ -263,8 +265,8 @@ fn focused_pad_button_owns_space_and_enter() {
                     .collect(),
                 ..Default::default()
             };
-            let _ = ctx.run_ui(input, |root| {
-                egui::CentralPanel::default().show_inside(root, |ui| {
+            let _ = crate::gui::test_frame(&ctx, input, |root| {
+                egui::CentralPanel::default().show(root, |ui| {
                     pressed = preview_input(ui).0;
                     pad::show(ui, ui.max_rect(), &mut pressed, &mut [Vec2::ZERO; 2], true);
                 });
@@ -320,13 +322,14 @@ fn pixel_pad_buttons_match_their_visible_positions() {
                 },
             ],
         ] {
-            let _ = ctx.run_ui(
+            let _ = crate::gui::test_frame(
+                &ctx,
                 RawInput {
                     events,
                     ..Default::default()
                 },
                 |root| {
-                    egui::CentralPanel::default().show_inside(root, |ui| {
+                    egui::CentralPanel::default().show(root, |ui| {
                         pad::show(
                             ui,
                             Rect::from_min_size(pos2(0., 0.), vec2(600., 430.)),
@@ -355,13 +358,14 @@ fn check_stick_drag(index: usize, center: egui::Pos2) {
     let frame = |events| {
         let mut buttons = [false; 21];
         let mut sticks = [Vec2::ZERO; 2];
-        let _ = ctx.run_ui(
+        let _ = crate::gui::test_frame(
+            &ctx,
             RawInput {
                 events,
                 ..Default::default()
             },
             |root| {
-                egui::CentralPanel::default().show_inside(root, |ui| {
+                egui::CentralPanel::default().show(root, |ui| {
                     pad::show(
                         ui,
                         Rect::from_min_size(pos2(0., 0.), vec2(600., 430.)),
@@ -468,8 +472,8 @@ fn editor_categories_cover_every_button_once_at_minimum_window_size() {
                 .assign(i, Some(nspro2_core::controller::Mapping::Off))
                 .unwrap();
         }
-        let _ = ctx.run_ui(RawInput::default(), |root| {
-            egui::CentralPanel::default().show_inside(root, |ui| {
+        let _ = crate::gui::test_frame(&ctx, RawInput::default(), |root| {
+            egui::CentralPanel::default().show(root, |ui| {
                 preview.settings(ui, Rect::from_min_size(pos2(24., 62.), vec2(692., 482.)));
             });
         });
@@ -550,7 +554,7 @@ fn language_changes_preserve_session_and_edits_at_each_scale() {
             .into_iter()
             .flat_map(|pixel| [1., 1.25, 1.5].map(|scale| (pixel, scale)))
         {
-            ctx.data_mut(|d| d.insert_temp(egui::Id::new("pixel_theme"), pixel));
+            ctx.data_mut(|d| d.insert_temp(egui::Id::unique("pixel_theme"), pixel));
             pixel::typography(&ctx, pixel);
             for size in [
                 vec2(740., 560.),
@@ -586,7 +590,7 @@ fn language_changes_preserve_session_and_edits_at_each_scale() {
                         .get_mut(&egui::ViewportId::ROOT)
                         .unwrap()
                         .native_pixels_per_point = Some(scale);
-                    let frame = ctx.run_ui(input, |ui| run_preview(preview, ui));
+                    let frame = crate::gui::test_frame(&ctx, input, |ui| run_preview(preview, ui));
                     assert_eq!(frame.pixels_per_point, scale);
                     if mode == Mode::Input && connected {
                         let battery = visible_label(&frame, "6");
@@ -721,7 +725,8 @@ fn render_frame(
     preview: &mut Preview,
     events: Vec<Event>,
 ) -> egui::FullOutput {
-    ctx.run_ui(
+    crate::gui::test_frame(
+        ctx,
         RawInput {
             screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(740., 560.))),
             events,
@@ -791,7 +796,7 @@ fn gear_page_replaces_the_controller_and_returns_in_each_theme_and_language() {
         for pixel in [false, true] {
             let ctx = egui::Context::default();
             setup(&ctx);
-            ctx.data_mut(|d| d.insert_temp(egui::Id::new("pixel_theme"), pixel));
+            ctx.data_mut(|d| d.insert_temp(egui::Id::unique("pixel_theme"), pixel));
             pixel::typography(&ctx, pixel);
             let mut preview = Preview {
                 connection: Connection::fixture_without_rumble(Snapshot::default()),
@@ -816,7 +821,8 @@ fn gear_page_replaces_the_controller_and_returns_in_each_theme_and_language() {
                             .get_mut(&egui::ViewportId::ROOT)
                             .unwrap()
                             .native_pixels_per_point = Some(scale);
-                        let output = ctx.run_ui(input, |ui| run_preview(&mut preview, ui));
+                        let output =
+                            crate::gui::test_frame(&ctx, input, |ui| run_preview(&mut preview, ui));
                         assert_eq!(output.pixels_per_point, scale);
                         output
                     };
@@ -934,7 +940,7 @@ fn setup_warning_opens_maintenance_in_each_theme_and_language() {
             let mut preview = Preview::default();
             preview.locale.preference = i18n::LanguagePreference::Manual(lang);
             preview.locale.install(&ctx);
-            ctx.data_mut(|d| d.insert_temp(egui::Id::new("pixel_theme"), pixel));
+            ctx.data_mut(|d| d.insert_temp(egui::Id::unique("pixel_theme"), pixel));
             pixel::typography(&ctx, pixel);
             render_frame(&ctx, &mut preview, vec![]);
             ctx.fonts_mut(|fonts| {
@@ -1078,6 +1084,7 @@ fn mapping_popup_scrolls_to_last_choice_and_back_dialog_preserves_draft() {
     frame(vec![
         Event::PointerMoved(list),
         Event::MouseWheel {
+            source: egui::MouseWheelSource::Wheel,
             unit: egui::MouseWheelUnit::Point,
             delta: vec2(0., -10000.),
             phase: egui::TouchPhase::Move,
@@ -1261,7 +1268,7 @@ fn audio_start_retry_and_wait_fit_in_all_languages() {
         preview.locale.install(&ctx);
         let lang = preview.locale.language();
         for pixel in [true, false] {
-            ctx.data_mut(|d| d.insert_temp(egui::Id::new("pixel_theme"), pixel));
+            ctx.data_mut(|d| d.insert_temp(egui::Id::unique("pixel_theme"), pixel));
             pixel::typography(&ctx, pixel);
             for (state, label) in [
                 (AudioState::Starting, audio::Msg::Starting),
@@ -1271,7 +1278,8 @@ fn audio_start_retry_and_wait_fit_in_all_languages() {
             ] {
                 worker.state.send_replace(state);
                 for width in [740., 960., 1071., 1080.] {
-                    let frame = ctx.run_ui(
+                    let frame = crate::gui::test_frame(
+                        &ctx,
                         RawInput {
                             screen_rect: Some(Rect::from_min_size(
                                 egui::Pos2::ZERO,
@@ -1381,6 +1389,37 @@ fn disconnected_rumble_switch_only_changes_in_game_mode() {
         assert_eq!(preview.rumble_disabled, mode == Mode::Game);
         assert_eq!(preview.draft, draft);
     }
+}
+
+#[test]
+fn mapping_search_focus_is_scoped_to_each_popup() {
+    let ctx = egui::Context::default();
+    setup(&ctx);
+    let mut preview = Preview {
+        settings: true,
+        ..Default::default()
+    };
+    preview.locale.preference = i18n::LanguagePreference::Manual(Language::English);
+    let mut frame = |events| render_frame(&ctx, &mut preview, events);
+    let mut ids = std::collections::HashSet::new();
+    for (label, key) in [("Default (Xbox B)", "F10"), ("Default (Xbox A)", "F11")] {
+        let button = locate(frame(vec![]), label);
+        frame(click(button));
+        frame(vec![]);
+        let id = ctx.memory(|m| m.focused()).expect("search has focus");
+        assert!(ids.insert(id), "search focus reused for {label}");
+        frame(vec![Event::Paste(key.into())]);
+        let option = locate(frame(vec![]), &format!("Keyboard {key}"));
+        frame(click(option));
+        frame(vec![]);
+    }
+    for (index, key) in [(0, "F11"), (1, "F10")] {
+        assert_eq!(
+            preview.draft.custom(index),
+            Some(nspro2_core::controller::Mapping::Key(key))
+        );
+    }
+    assert_eq!(preview.active, Config::default());
 }
 
 #[test]
