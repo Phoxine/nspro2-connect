@@ -65,7 +65,13 @@ cd "$worktree_root/setup"
 
 Review the diff, stage only intended paths and check `git diff --cached --check` before committing. Run the [push checks](#cargo-checks) and push the task branch with `git push -u origin HEAD`. Open a PR against `main` with the change, validation results and remaining hardware checks. Keep the branch up to date with the base. Use a normal merge from `origin/main` if needed and repeat validation.
 
-The [PR workflow](../.github/workflows/pr.yml) runs on every PR to `main`, including documentation changes. **Windows x64** runs the shared checks and explicitly builds all three public configurations. **Dependency audit** checks the locked dependencies against RustSec. Both checks must pass. CI does not exercise controllers, drivers or games.
+The [PR workflow](../.github/workflows/pr.yml) runs on every PR to `main`, including documentation changes. **Windows x64** runs the shared checks and explicitly builds all three public configurations. **Dependency audit** checks the locked dependencies against RustSec. Both checks must pass. The workflow also runs three jobs on every PR.
+
+- **PowerShell Tests** runs the [synthetic validation fixtures](testing.md#session-and-latency-tools) in Windows PowerShell.
+- **Release Build** runs `cargo build --locked --release --target x86_64-pc-windows-msvc` with default playback and checks the executable's `--version` against Cargo metadata. Packaging and publication stay in the tag workflow.
+- **Core Linux** runs `cargo test --locked -p nspro2-core` on Ubuntu 24.04 with the pinned toolchain and default Core features.
+
+The Windows x64, Release Build and Core Linux jobs cache Cargo registry downloads, indexes and Git databases by OS, job, toolchain file and lockfile. A cache miss triggers normal downloads. CI does not exercise controllers, drivers or games.
 
 Follow the [review and merge policy](codex/workflows.md#pull-request-review). After merge, GitHub deletes the source branch in this repository. Before manually removing a worktree, confirm its latest commit was merged and check for unsaved edits, untracked files and ignored data you need to keep.
 

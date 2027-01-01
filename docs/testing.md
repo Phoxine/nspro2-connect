@@ -104,7 +104,7 @@ For an optional historical comparison with the original build, use matched CLI s
 
 ### Session and latency tools
 
-Use Windows PowerShell in a shell that permits reviewed local scripts. Leave execution policy unchanged. From the repository root, load the functions and run their synthetic fixtures.
+Use Windows PowerShell in a shell that permits reviewed local scripts. Leave execution policy unchanged. The PowerShell Tests PR job runs these synthetic fixtures on Windows Server 2025 and requires the exact success message `Validation tool fixtures passed.` From the repository root, load the functions and run the fixtures.
 
 ```powershell
 . ./scripts/Measure-Session.ps1
