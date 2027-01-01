@@ -1,8 +1,8 @@
 # Run at the workspace root with the locked Cargo archives and pinned Rust toolchain cached.
 $ErrorActionPreference = 'Stop'
 $result = & "$PSScriptRoot/New-PlaybackEvidence.ps1" -DistributionReview
-if ($result.Packages -ne 160 -or
-    $result.SHA256 -cne 'BAB13E2F024316DA432A0C567F6515D5F5BDAE36DFDA2FE0091770C2A23747E0') {
+if ($result.Packages -ne 172 -or
+    $result.SHA256 -cne '289E91640B83AA5E8EE3B42EEF1D0795ABBBD9BB6E06D90BDB51526C9829D625') {
     throw 'Distribution notices differ from the reviewed output.'
 }
 $notice = [IO.File]::ReadAllText($result.Path)
