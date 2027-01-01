@@ -4,15 +4,15 @@ The repository keeps its Codex configuration in [`.codex/config.toml`](../../.co
 
 ## Subagent delegation
 
-See [AGENTS.md](../../AGENTS.md#subagent-orchestration-strategy) for when to delegate. Give each agent a clear outcome, the intended checkout, and any file boundaries. Assign disjoint paths for concurrent edits.
+Delegate work that can be completed independently when the session allows it. Give each agent a clear outcome, the intended checkout, and any file boundaries. Assign disjoint paths for concurrent edits.
 
-| Role | Assignment and expected result |
-| --- | --- |
-| `explorer` | Give it a specific read-only question and the relevant entry points. Ask for the dependency path across protocol, mapping, and platform layers, with file references. |
-| [`code_reviewer`](../../.codex/agents/code_reviewer.toml) | Assign the complete review scope, comparison point, and task context. Include relevant performance, concurrency, and CI concerns. Follow the [review skill](../../.agents/skills/review/SKILL.md#review-changes) for dispatch, findings, and re-review. |
-| [`tech_researcher`](../../.codex/agents/tech_researcher.toml) | Provide the options and constraints. Ask for a comparison of compatibility, implementation effort, architectural fit, and risks. Assign alternatives independently when useful. |
-| [`test_runner`](../../.codex/agents/test_runner.toml) | Provide the check and target from the [development guide](../development.md) or CI definition. Ask for the command, environment, exit status, and relevant diagnostics. Report portable checks, Windows-target checks, and hardware verification separately. |
-| [`test_doc_worker`](../../.codex/agents/test_doc_worker.toml) | Assign specific unit test files alongside the Rust code, integration tests in `tests/`, or feature documentation. Follow the [documentation index](../index.md#writing-and-reviewing-documentation) for language and ownership. |
+| Role | When to delegate | Assignment and expected result |
+| --- | --- | --- |
+| `explorer` | During investigation, when a focused question about an unfamiliar code path can be answered through read-only exploration. | Give it the question and any known entry points. Ask for the dependency path across protocol, mapping, and platform layers, with file references. |
+| [`code_reviewer`](../../.codex/agents/code_reviewer.toml) | When review is requested, or when the diff is ready for independent review before finalizing a change or running pre-push validation. | Assign the complete review scope, comparison point, and task context. Include relevant performance, concurrency, and CI concerns. Follow the [review skill](../../.agents/skills/review/SKILL.md#review-changes) for dispatch, findings, and re-review. |
+| [`tech_researcher`](../../.codex/agents/tech_researcher.toml) | Before choosing an approach when compatibility, architectural fit, or implementation trade-offs are unresolved. | Provide the options and constraints. Ask for a read-only comparison of compatibility, implementation effort, architectural fit, and risks. Assign alternatives independently when useful. |
+| [`test_runner`](../../.codex/agents/test_runner.toml) | During validation or CI triage, when a check or investigation can run independently of ongoing edits. | Provide the check and target from the [development guide](../development.md) or CI definition. Ask for the command, environment, exit status, and relevant diagnostics. Report portable checks, Windows-target checks, and hardware verification separately. |
+| [`test_doc_worker`](../../.codex/agents/test_doc_worker.toml) | After implementing behavior, when the expected results are clear and tests or feature documentation still need updates. | Assign specific unit test files alongside the Rust code, integration tests in `tests/`, or feature documentation. Follow the [documentation index](../index.md#writing-and-reviewing-documentation) for language and ownership. |
 
 - **Role validation.** For a new or modified role, verify registration and check behavior on a representative dispatch when authorized and available. Record any runtime checks that could not run. [Validate subagent](../../.agents/skills/validate-subagent/SKILL.md)
 - **Primary session.** Handle driver installation and removal, live controller and Steam verification, pre-push validation, and fixes from that validation. Run hardware checks on the Windows host connected to the device.
