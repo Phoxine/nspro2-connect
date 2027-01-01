@@ -16,8 +16,8 @@ $review = Join-Path $evidence 'dependencies.csv'
 $creditsPath = Join-Path $evidence 'source-credits.csv'
 $creditPattern = '(?im)^\s*(?://|/\*|\*)\s*(Copyright\s*(?:\(c\)|\u00A9|\d)[^\r\n]+)'
 foreach ($entry in @(
-    @{Path='Cargo.lock'; Hash='569DCE25F8AED3C7017F515480E43B77C9C5F5DF7783B7194E897FB61C92F78F'},
-    @{Path=$review; Hash='FB4AB7D5EFC910EE683EBF379B2E2C7DF0E924A23B8BE0AACF0A62AEFEAC25F3'},
+    @{Path='Cargo.lock'; Hash='FC1D3FA795C001EE988BB9497153C075F055754D819A66D853B4F96DCCE64CF9'},
+    @{Path=$review; Hash='06BC24E8614CF7E34F6A9CDBA207578FD5D3161F4FF38F3F6CBC24D9ED2AFA81'},
     @{Path=$creditsPath; Hash='59C6F67143DB8ED82347CB56E1A63B777DE73344D34322D8130B9D477E9BBF42'}
 )) {
     $body = [IO.File]::ReadAllText((Get-Item -LiteralPath $entry.Path).FullName, $utf8)
