@@ -14,6 +14,15 @@ Place active plans in `docs/exec-plans/active/`. After acceptance, record result
 - **Recovery.** Describe how to resume or undo partial work when changes affect persistent settings, drivers, or local files.
 - **Progress and outcomes.** Update completed and pending checks, discoveries, decisions, and remaining work as milestones land.
 
+## Coordinating parallel plans
+
+Use a local coordination plan when parallel changes share files, depend on one another, or need a specific merge order. Independent changes can keep separate plans. Keep the coordination plan and its linked plans together in one checkout. Git ignores these files, so tell contributors where to find them.
+
+1. **Assign ownership.** Link each plan and record its owner, worktree, branch, base commit, dependencies, and merge order. Give each shared file, including contributor guides, one editor. Have that editor apply each update in the worktree for the change it describes.
+2. **Track handoffs.** Record the current commit, outstanding edits, PR link when available, validation results, blockers, and who owns the next step. Track implementation, review, CI, merge, and post-merge acceptance separately. When resuming, verify the recorded state against the worktrees and current PRs.
+3. **Review and integrate.** Review each change with its documentation, then check how the changes interact. Follow the [review and merge policy](codex/workflows.md#pull-request-review). After a prerequisite merges, sync dependent branches with the updated base and repeat affected checks and reviews before merging them.
+4. **Archive together.** For a linked set, record each plan's acceptance as it happens. Once all plans are accepted, move the set to `docs/exec-plans/completed/` together and verify the local links.
+
 ## Sharing results
 
 Summarize lasting decisions, findings, and reproducible verification steps in the relevant [public guide](index.md). Remove personal and device identifiers and machine-specific paths before publishing. Keep [raw evidence](security.md#local-evidence) local and avoid links to ignored files.
