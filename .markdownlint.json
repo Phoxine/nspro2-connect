@@ -1,0 +1,6 @@
+{
+  "MD013": false,
+  "MD033": { "allowed_elements": ["a", "details", "img", "p", "summary"] },
+  "MD036": false,
+  "MD041": false
+}
