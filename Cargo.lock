@@ -1420,7 +1420,7 @@ dependencies = [
  "raw-window-handle",
  "tokio",
  "toml_edit",
- "windows-sys 0.61.2",
+ "windows-sys 0.101.0",
  "winit",
 ]
 
@@ -1442,7 +1442,7 @@ dependencies = [
  "opus",
  "tokio",
  "windows 0.101.0",
- "windows-sys 0.61.2",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]
