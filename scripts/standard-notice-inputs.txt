@@ -1,0 +1,17 @@
+Cargo.lock
+Cargo.toml
+crates/nspro2-connect/Cargo.toml
+crates/nspro2-core/Cargo.toml
+crates/nspro2-windows/Cargo.toml
+LICENSE
+resources/licenses/dependencies.csv
+resources/licenses/source-credits.csv
+resources/licenses/upstream/accesskit-chromium.txt
+resources/licenses/upstream/accesskit.txt
+resources/licenses/upstream/clipboard-win.txt
+resources/licenses/upstream/egui.txt
+resources/licenses/upstream/profiling.txt
+rust-toolchain.toml
+scripts/New-PlaybackEvidence.ps1
+scripts/standard-notice-inputs.txt
+scripts/Test-ReleasePackage.ps1

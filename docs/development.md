@@ -53,6 +53,21 @@ Markdown Lint accommodates long lines, language navigation, templates, bold noti
 
    Confirm the Rust host is `x86_64-pc-windows-msvc` and the current executable prints `nspro2-connect 0.1.0`. This checks compilation and linking. Record the command and any failure before proceeding to hardware tests.
 
+## Prepare offline third-party notices
+
+From the workspace root in Windows PowerShell, prepare the default Windows x64 MSVC playback notice once.
+
+```powershell
+rustup component add rust-docs
+cargo fetch --locked --target x86_64-pc-windows-msvc
+./scripts/New-PlaybackEvidence.ps1 -DistributionReview -StandardRelease
+cargo run --locked
+```
+
+Open **Settings → Third-party notices** and select the project, dependency or Rust tab. With the build dependencies already downloaded, the same command works offline. The preparation script writes the reviewed attachment and a verified cache in the checkout's `target/standard-notices/`. Cargo uses that location even when `CARGO_TARGET_DIR` points elsewhere. Each worktree has its own cache. Rerun the preparation after changing branches if the lockfile, features, evidence, generation scripts or Rust pin changed. Cargo falls back to the preparation instructions and online license link if the cache is missing or invalid.
+
+A default playback build can explicitly select a notice file with `NSPRO2_STANDARD_NOTICES`. A missing, blank or invalid UTF-8 override fails the build. Unset it to resume using the local cache. Builds with `--no-default-features` or `--features audio-probe` offer the online link. The private bundle embeds its separately reviewed notice.
+
 ## GitHub Flow
 
 Once the first reviewed snapshot exists on `origin/main`, use a separate worktree and branch for each change. Choose a short branch name with the prefix that matches the change.
@@ -86,7 +101,7 @@ The [PR workflow](../.github/workflows/pr.yml) runs on every PR to `main`, inclu
 
 - **PowerShell Tests** runs the [synthetic validation fixtures](testing.md#session-and-latency-tools) in Windows PowerShell.
 - **Distribution Evidence** generates standard release notices, verifies the full reviewed inventory and tests rejection of missing or changed evidence. Follow the [distribution notice review](security.md#distribution-notice-review) when a dependency update changes `Cargo.lock`.
-- **Release Build** runs `cargo build --locked --release --target x86_64-pc-windows-msvc` with default playback and checks the executable's `--version` against Cargo metadata. Packaging and publication stay in the tag workflow.
+- **Release Build** runs `cargo build --locked --release --target x86_64-pc-windows-msvc` with default playback, checks that the EXE embeds the complete notice from the local cache, and compares `--version` with Cargo metadata. Packaging and publication stay in the tag workflow.
 - **Core Linux** runs `cargo test --locked -p nspro2-core` on Ubuntu 24.04 with the pinned toolchain and default Core features.
 
 The Windows x64, Release Build and Core Linux jobs cache Cargo registry downloads, indexes and Git databases by OS, job, toolchain file and lockfile. A cache miss triggers normal downloads. CI does not exercise controllers, drivers or games.

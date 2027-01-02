@@ -152,3 +152,18 @@ function Test-StandardReleasePackage {
     if ($actual -cne $expected) { throw 'Standard release executable checksum mismatch.' }
     $actual
 }
+
+
+function Assert-EmbeddedStandardNotices {
+    param([string]$Executable, [string]$Notice, [string]$SHA256)
+
+    # Latin-1 maps bytes directly to characters for an exact, ordinal byte search.
+    $bytes = [Text.Encoding]::GetEncoding(28591)
+    $embedded = $bytes.GetString([IO.File]::ReadAllBytes($Executable))
+    $attachment = $bytes.GetString([IO.File]::ReadAllBytes($Notice))
+    if (!$attachment.Length -or (Get-FileHash -LiteralPath $Notice).Hash -cne $SHA256 -or
+        $embedded.IndexOf($attachment, [StringComparison]::Ordinal) -lt 0) {
+        throw 'The executable must embed the exact reviewed license attachment.'
+    }
+    "Verified embedded and attached third-party notices SHA-256: $SHA256"
+}

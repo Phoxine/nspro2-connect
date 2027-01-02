@@ -97,15 +97,7 @@ if (!($pe -match '8664 machine \(x64\)') -or ($pe -match '(?i)\b(?:winuhid[^\s]*
 $pe | Set-Content -LiteralPath (Join-Path $evidence 'pe-imports.txt') -Encoding utf8
 if ((Invoke-Checked $exe '--version') -cne "nspro2-connect $version") { throw 'Unexpected application version.' }
 
-# Latin-1 maps bytes directly to characters for an exact, ordinal byte search.
-$bytes = [Text.Encoding]::GetEncoding(28591)
-$embedded = $bytes.GetString([IO.File]::ReadAllBytes($exe))
-$attachment = $bytes.GetString([IO.File]::ReadAllBytes($noticePath))
-if ((Get-FileHash -LiteralPath $noticePath).Hash -cne $notice.SHA256 -or
-    $embedded.IndexOf($attachment, [StringComparison]::Ordinal) -lt 0) {
-    throw 'The executable must embed the exact reviewed license attachment.'
-}
-"Verified embedded and attached third-party notices SHA-256: $($notice.SHA256)"
+Assert-EmbeddedStandardNotices -Executable $exe -Notice $noticePath -SHA256 $notice.SHA256
 Copy-Item -LiteralPath 'LICENSE' -Destination $package
 $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
 [IO.File]::WriteAllText("$exe.sha256", "$hash  $exeName`n", [Text.Encoding]::ASCII)

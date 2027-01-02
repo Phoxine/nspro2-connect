@@ -12,6 +12,17 @@ The [coverage workflow](../.github/workflows/coverage.yml) runs default-feature 
 
 To reproduce on Linux with the pinned toolchain, install `llvm-tools-preview` with rustup and `cargo-llvm-cov` 0.9.4, then run `cargo llvm-cov --locked -p nspro2-core --lcov --output-path core.lcov`. Generate a summary from the same run with `cargo llvm-cov report --locked -p nspro2-core --json --summary-only --output-path summary.json`.
 
+## Third-party notices
+
+[Prepare the offline notice cache](development.md#prepare-offline-third-party-notices). Run the shared Cargo checks and build all three public Windows x64 configurations. Automated GUI tests cover word wrapping, long URLs and CJK, preserved indentation and blank lines, independent tab positions, and simulated 100%, 125%, 150% and 200% scale. The Release Build PR job verifies that the default release EXE embeds every byte of the reviewed notice.
+
+1. Build a local standard candidate using the [release procedure](release.md). With network access unavailable, open **Settings → Third-party notices** and verify the project, dependency and Rust standard library tabs against the attached notice.
+2. Start at 740 × 560 logical points. Scroll partway through a wrapped passage and note the text at the top. Widen the window and return to the minimum. Verify the passage stays in view and the page only scrolls vertically. Scroll to the last line and repeat the resize to verify the view stays at the end.
+3. Repeat in both themes. Switch notice tabs and verify each retains its reading position. Open the other Settings pages and return to the notices. On a display where the scales are available, repeat at 100%, 125%, 150% and 200% Windows DPI. Record observed DPI, dimensions and real Windows results separately from simulated scale tests.
+4. In the private candidate, repeat the same viewer check with its bundled notice when the reviewed bundle inputs are available.
+
+For cache acceptance, use a disposable worktree. Build twice with `cargo build --locked --offline -v` and confirm the second run reports the application as fresh and the cache timestamp is unchanged. Repeat with a different `CARGO_TARGET_DIR`. Check that a different explicit notice takes priority and that a missing or blank override fails. With the override unset, try removing and corrupting the local cache, then switching to a revision with different notice inputs. In each case the default build should still start and show the preparation command and license link. Restore the cache by rerunning preparation on the intended revision.
+
 ## Windows verification
 
 Use a Windows 11 x64 machine with a working Bluetooth adapter and a Switch 2 Pro Controller. Gameplay checks also require a Steam game that supports controller input and rumble.
