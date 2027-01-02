@@ -147,6 +147,7 @@ mod standard {
         Prepare => ["For Xbox game input, install a compatible WinUHid driver, check that your account has access, and select WinUHidDevs.dll from the folder with both verified SDK files.","若要在遊戲中使用 Xbox 手把，請先安裝相容的 WinUHid 驅動、確認帳號已獲授權，再於兩份已驗證的 SDK 檔案所在資料夾選取 WinUHidDevs.dll。","如需在游戏中使用 Xbox 手柄，请先安装兼容的 WinUHid 驱动，确认账号已有权限，再从存放两份已验证 SDK 文件的文件夹中选择 WinUHidDevs.dll。","ゲームで Xbox コントローラーとして使うには、対応する WinUHid ドライバーを導入し、アカウントの権限を確認してから、検証済みの SDK 2 件があるフォルダーで WinUHidDevs.dll を選んでください。","게임에서 Xbox 컨트롤러로 사용하려면 호환되는 WinUHid 드라이버를 설치하고 계정 권한을 확인한 뒤, 검증된 SDK 파일 두 개가 있는 폴더에서 WinUHidDevs.dll을 선택하세요."],
         SavedForUser => ["The SDK path is saved for this Windows account.","SDK 路徑會儲存在目前的 Windows 帳號設定。","SDK 路径会保存在当前 Windows 账号的设置中。","SDK パスは現在の Windows アカウントの設定に保存されます。","SDK 경로는 현재 Windows 계정의 설정에 저장됩니다."],
         Locked => ["Disconnect the game bridge to change the SDK path.","請先中斷遊戲轉接，再變更 SDK 路徑。","请先断开游戏转接，再更改 SDK 路径。","SDK パスを変更するにはゲーム連携を切断してください。","SDK 경로를 바꾸려면 게임 연결을 먼저 끊으세요."],
+        PrepareNotices => ["To read the notices offline, prepare the license evidence from the workspace root, then rebuild.", "若要離線閱讀公告，請在工作區根目錄準備授權證據，再重新建置。", "如需离线阅读声明，请在工作区根目录准备许可证据，然后重新构建。", "オフラインで読むには、ワークスペースのルートでライセンス資料を準備してから再ビルドしてください。", "오프라인에서 읽으려면 작업 공간 루트에서 라이선스 자료를 준비한 뒤 다시 빌드하세요."],
         LicenseGuide => ["View third-party licenses","查看第三方授權","查看第三方许可","第三者ライセンスを表示","타사 라이선스 보기"],
     }
 }
@@ -200,7 +201,7 @@ impl Preview {
         let tab = *tab;
         ui.scope_builder(egui::UiBuilder::new().max_rect(content), |ui| {
             if tab == Tab::Notices && !super::notices::EMBEDDED.is_empty() {
-                super::notices::show(ui);
+                super::notices::show(ui, lang);
                 return;
             }
             egui::ScrollArea::vertical()
@@ -234,6 +235,14 @@ impl Preview {
                         });
                     }
                     Tab::Notices => {
+                        if cfg!(target_env = "msvc") && cfg!(feature = "default") && cfg!(feature = "playback")
+                            && !cfg!(feature = "audio-probe")
+                        {
+                            ui.label(StandardNotice::PrepareNotices.text(lang));
+                            ui.label(egui::RichText::new(
+                                "./scripts/New-PlaybackEvidence.ps1 -DistributionReview -StandardRelease",
+                            ).monospace());
+                        }
                         ui.hyperlink_to(
                             StandardNotice::LicenseGuide.text(lang),
                             "https://github.com/Phoxine/nspro2-connect/tree/main/resources/licenses",

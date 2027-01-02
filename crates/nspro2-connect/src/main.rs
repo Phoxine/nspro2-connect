@@ -9,6 +9,8 @@ mod bundle_manifest;
 mod gui;
 #[cfg(all(windows, target_arch = "x86_64", feature = "offline-bundle"))]
 mod offline;
+#[cfg(all(windows, target_arch = "x86_64", feature = "offline-bundle"))]
+mod sha256;
 #[cfg(all(windows, target_arch = "x86_64", feature = "playback"))]
 use bluetooth::playback;
 #[cfg(all(windows, target_arch = "x86_64"))]

@@ -405,7 +405,7 @@ impl Dialog {
                 ui.spacing_mut().item_spacing.y = 14.;
                 locale.radios(ui, Notice::System.text(lang));
             } else if self.tab == Tab::Notices {
-                notices::show(ui);
+                notices::show(ui, lang);
             } else if self.tab == Tab::Maintenance {
                 area.show(ui, |ui| self.manage(ui, lang, inventory, idle));
             } else {

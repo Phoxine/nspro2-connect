@@ -1,5 +1,12 @@
 use std::{env, path::PathBuf, process::Command};
 
+#[cfg(windows)]
+#[path = "src/sha256.rs"]
+mod sha256;
+
+#[cfg(not(feature = "offline-bundle"))]
+mod standard_notices;
+
 #[cfg(all(windows, feature = "offline-bundle"))]
 #[path = "src/bundle_manifest.rs"]
 mod bundle_manifest;
@@ -56,21 +63,11 @@ fn main() {
         }
     }
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
-    if !cfg!(feature = "offline-bundle")
-        && env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows")
+    #[cfg(not(feature = "offline-bundle"))]
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows")
         && env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("x86_64")
     {
-        const NOTICE_PATH: &str = "NSPRO2_STANDARD_NOTICES";
-        println!("cargo:rerun-if-env-changed={NOTICE_PATH}");
-        let notice = env::var_os(NOTICE_PATH).map_or_else(String::new, |path| {
-            let path = PathBuf::from(path);
-            println!("cargo:rerun-if-changed={}", path.display());
-            let text = std::fs::read_to_string(&path).expect("Read standard release notices");
-            assert!(!text.trim().is_empty(), "Empty standard release notices");
-            text
-        });
-        std::fs::write(out.join("standard-notices.txt"), notice)
-            .expect("Write standard release notices to OUT_DIR");
+        standard_notices::embed(&out);
     }
     println!("cargo:rerun-if-changed=../../resources/icons");
     if env::var("TARGET").unwrap() != "x86_64-pc-windows-msvc" {

@@ -110,9 +110,21 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
           key: cargo-${{ runner.os }}-${{ github.job }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
-      - name: Build the default release executable
-        shell: bash
-        run: cargo build --locked --release --target x86_64-pc-windows-msvc
+      - name: Build the default release executable with verified notices
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          rustup component add rust-docs
+          if ($LASTEXITCODE) { throw 'Could not install the Rust notices.' }
+          cargo fetch --locked --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE) { throw 'Could not fetch the locked dependencies.' }
+          $notice = ./scripts/New-PlaybackEvidence.ps1 -DistributionReview -StandardRelease
+          Remove-Item Env:NSPRO2_STANDARD_NOTICES -ErrorAction SilentlyContinue
+          cargo build --locked --offline --release --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE) { throw 'Could not build the release executable.' }
+          . ./scripts/Test-ReleasePackage.ps1
+          $exe = (Resolve-Path ./target/x86_64-pc-windows-msvc/release/nspro2-connect.exe).Path
+          Assert-EmbeddedStandardNotices -Executable $exe -Notice $notice.Path -SHA256 $notice.SHA256
       - name: Compare the release CLI version with Cargo metadata
         shell: pwsh
         run: |

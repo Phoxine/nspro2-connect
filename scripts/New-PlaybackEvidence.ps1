@@ -9,6 +9,47 @@ $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/Test-ReleasePackage.ps1"
 if (!$DistributionReview) { throw 'Use -DistributionReview to verify the checked-in license evidence.' }
 $utf8 = [Text.UTF8Encoding]::new($false, $true)
+function Get-NoticeDigest([byte[]]$Bytes) {
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try { [BitConverter]::ToString($sha.ComputeHash($Bytes)).Replace('-', '') }
+    finally { $sha.Dispose() }
+}
+
+function Get-StandardInputDigest {
+    $inputs = foreach ($file in Get-Content -LiteralPath "$PSScriptRoot/standard-notice-inputs.txt") {
+        "$file $((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash)"
+    }
+    Get-NoticeDigest $utf8.GetBytes(($inputs -join "`n") + "`n")
+}
+
+function Write-NoticeAtomically([string]$Path, [string]$Content) {
+    $bytes = $utf8.GetBytes($Content)
+    $digest = Get-NoticeDigest $bytes
+    if ((Test-Path -LiteralPath $Path) -and (Get-FileHash -LiteralPath $Path).Hash -ceq $digest) {
+        return
+    }
+    $temporary = "$Path.$([guid]::NewGuid()).tmp"
+    try {
+        [IO.File]::WriteAllBytes($temporary, $bytes)
+        if (!(Test-Path -LiteralPath $Path)) {
+            try {
+                [IO.File]::Move($temporary, $Path)
+                return
+            } catch {
+                if (!(Test-Path -LiteralPath $Path -PathType Leaf)) { throw }
+            }
+        }
+        [IO.File]::Replace($temporary, $Path, [NullString]::Value)
+    } finally {
+        if ([IO.File]::Exists($temporary)) { [IO.File]::Delete($temporary) }
+    }
+}
+
+if ($StandardRelease) {
+    $inputDigest = Get-StandardInputDigest
+    $rustVersion = rustc --version
+    if ($LASTEXITCODE -or !$rustVersion) { throw 'Could not identify the Rust toolchain.' }
+}
 $out = if ($StandardRelease) { 'target/standard-notices' } else { 'target/d20-notices' }
 $features = if ($StandardRelease) { 'playback' } else { 'offline-bundle' }
 $evidence = Join-Path $PSScriptRoot '../resources/licenses'
@@ -247,5 +288,16 @@ $notice = @(
 $directory = New-Item -ItemType Directory -Force $out
 $path = Join-Path $directory.FullName 'THIRD-PARTY-NOTICES.txt'
 $body = ($notice -join "`n").Replace("`r`n", "`n") + "`n"
-[IO.File]::WriteAllText($path, $body, $utf8)
-[pscustomobject]@{Path=$path; SHA256=(Get-FileHash -LiteralPath $path).Hash; Packages=$rows.Count}
+if ($StandardRelease) {
+    if ((Get-StandardInputDigest) -cne $inputDigest) {
+        throw 'Notice inputs changed while gathering evidence. Run the preparation again.'
+    }
+    $digest = Get-NoticeDigest $utf8.GetBytes($body)
+    $header = 'nspro2-standard-notices-v1 default,playback x86_64-pc-windows-msvc'
+    Write-NoticeAtomically $path $body
+    Write-NoticeAtomically (Join-Path $directory.FullName 'playback-x64.cache') "${header}`n${rustVersion}`n${inputDigest}`n${digest}`n`n$body"
+} else {
+    [IO.File]::WriteAllText($path, $body, $utf8)
+    $digest = (Get-FileHash -LiteralPath $path).Hash
+}
+[pscustomobject]@{Path=$path; SHA256=$digest; Packages=$rows.Count}
