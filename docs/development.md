@@ -93,6 +93,19 @@ The Windows x64, Release Build and Core Linux jobs cache Cargo registry download
 
 Follow the [review and merge policy](codex/workflows.md#pull-request-review). After merge, GitHub deletes the source branch in this repository. Before manually removing a worktree, confirm its latest commit was merged and check for unsaved edits, untracked files and ignored data you need to keep.
 
+## Rust compatibility
+
+The [compatibility workflow](../.github/workflows/compatibility.yml) checks the default features on Windows x64 every Monday at 03:17 UTC and on manual dispatch. To reproduce with the current stable compiler, follow the Windows setup above and run these commands from the repository root.
+
+```sh
+rustup toolchain install stable --profile minimal --no-self-update
+rustc +stable -vV
+cargo +stable test --locked --workspace --all-targets
+cargo +stable build --locked --workspace
+```
+
+If a command fails, repeat it without `+stable` to compare the pinned compiler on the same revision. Record both compiler versions and the first failing step. This check and the [Core coverage report](testing.md#core-coverage) are advisory.
+
 ## Cargo checks
 
 From the project root, enable the [pre-push hook](../.githooks/pre-push) once per trusted clone. Check for an existing hooks path first, since changing it replaces the active hook directory for this repository.

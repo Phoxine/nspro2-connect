@@ -1,0 +1,30 @@
+name: Rust compatibility
+
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stable:
+    name: Rust stable on Windows x64
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install current stable Rust and verify the Windows host
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustc +stable -vV | tee "$RUNNER_TEMP/stable-rustc.txt"
+          grep -Fx 'host: x86_64-pc-windows-msvc' "$RUNNER_TEMP/stable-rustc.txt"
+      - name: Test and build the workspace with default features
+        shell: bash
+        run: |
+          cargo +stable test --locked --workspace --all-targets
+          cargo +stable build --locked --workspace

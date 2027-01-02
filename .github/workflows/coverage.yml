@@ -1,0 +1,56 @@
+name: Core coverage
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-coverage-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  coverage:
+    name: Core coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust and LLVM tools
+        run: |
+          rustup toolchain install --no-self-update
+          rustup component add llvm-tools-preview
+          rustc -vV
+      - name: Verify and install cargo-llvm-cov
+        working-directory: ${{ runner.temp }}
+        run: |
+          url=https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.9.4/cargo-llvm-cov-x86_64-unknown-linux-gnu.tar.gz
+          curl -fsSL "$url" -o coverage.tar.gz
+          echo 'd01fe75620737e7319bedcee93cd3a44d312ed0c0702cff6d4ea3e1a1f98b482  coverage.tar.gz' | sha256sum --check
+          mkdir coverage-bin
+          tar -xzf coverage.tar.gz -C coverage-bin cargo-llvm-cov
+          echo "$RUNNER_TEMP/coverage-bin" >> "$GITHUB_PATH"
+      - name: Measure default-feature Core tests
+        run: |
+          cargo llvm-cov --locked -p nspro2-core --lcov --output-path core.lcov
+          test -s core.lcov
+          grep -Eq '^SF:(.*/)?crates/nspro2-core/src/' core.lcov
+          cargo llvm-cov report --locked -p nspro2-core --json --summary-only --output-path summary.json
+          {
+            echo "### nspro2-core with default features on Linux"
+            echo "Tested revision $GITHUB_SHA"
+            echo
+            jq -er '.data[0].totals.lines | select(.count > 0) |
+              "Lines covered: \(.covered)/\(.count) (\(.percent * 100 | round / 100)%)"' summary.json
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload LCOV report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: core-coverage
+          path: core.lcov
+          if-no-files-found: error
+          retention-days: 7

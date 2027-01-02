@@ -6,6 +6,12 @@ Run [automated checks](development.md#cargo-checks) first. Record automated resu
 - Prepare the [driver and SDK](driver-setup.md) before testing [gameplay](#gui-gameplay-check), [mapping](#gui-mapping-check), or [reconnection](#five-reconnects-in-one-process).
 - Use the [default playback build](#integrated-headphone-playback) for headphone tests and [resource measurements](#resource-baseline-and-regression-checks) for endurance checks.
 
+## Core coverage
+
+The [coverage workflow](../.github/workflows/coverage.yml) runs default-feature Core tests on Ubuntu 24.04 for PRs to `main`. The job summary gives line coverage for the tested revision. Download the `core-coverage` artifact within seven days to inspect individual lines in `core.lcov`. Compare runs with the same compiler and feature set. The report includes test code and excludes Windows adapters and optional playback. There is no minimum percentage.
+
+To reproduce on Linux with the pinned toolchain, install `llvm-tools-preview` with rustup and `cargo-llvm-cov` 0.9.4, then run `cargo llvm-cov --locked -p nspro2-core --lcov --output-path core.lcov`. Generate a summary from the same run with `cargo llvm-cov report --locked -p nspro2-core --json --summary-only --output-path summary.json`.
+
 ## Windows verification
 
 Use a Windows 11 x64 machine with a working Bluetooth adapter and a Switch 2 Pro Controller. Gameplay checks also require a Steam game that supports controller input and rumble.
